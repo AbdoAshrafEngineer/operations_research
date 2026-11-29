@@ -6227,3 +6227,797 @@ msgstr ""
 #: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__>=
 msgid "≥ At least"
 msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Always press Check Setup before solving. Odoo reads your records and tells "
+"you, in plain words, what is missing (an empty field, a limit with no value)"
+" and how to fix it."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Press Solve. Small problems answer in seconds. For big ones use Solve in Background: keep working, a message tells you when the answer is ready.\n"
+"Solving never changes your records."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Solve it once, then come back"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"This kind of problem has no answer yet. Press Solve, then start this tour "
+"again: it will continue with how to read the answer and apply it."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The answer: is it the best?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Every Solve is saved as a run like this one.\n"
+"Optimal = the best possible plan.\n"
+"Feasible = a good plan, not proven best (give it more time).\n"
+"Infeasible = your limits cannot all be met.\n"
+"Unbounded = a limit is missing."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "What you gain"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Your current plan next to the proposal, measured the same way: cost, profit,"
+" kilometres, hours late. Green lines are better than today."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "What changes, record by record"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Apply all, or only some lines"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Choose What to Apply lets you tick only the lines you agree with. Apply writes everything.\n"
+"If someone changed a record after solving, Odoo warns you instead of overwriting their work. Applying needs the Manager role."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Undo at any time"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"After applying, Undo Apply puts every old value back. The chatter keeps who "
+"solved, who applied and when."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Done"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Next: one tour per kind of question"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"How much? Who does what? When? Which route?\n"
+"Each tour goes the same way: set it up, check, solve, read the answer, apply. Pick the one closest to your work."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "How much? (quantities)"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Production mix, purchase budget, which projects to fund: set it up, solve, "
+"find the bottleneck and apply."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The question: how much?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Example: how many tables and chairs should we make this week to earn the most, without using more wood or painting hours than we have?\n"
+"We will set it up, check it, solve it, read the answer and apply it."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "A clear name"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Use a name everyone understands, e.g. 'Weekly production plan'."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Kind of question"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"'Linear / Integer Program' answers 'how much?'. The other kinds have their "
+"own tours."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Which records"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The records that each get a number, e.g. Manufacturing Orders or Products. "
+"Any model works, including your own."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Only some of them"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Optional filter, e.g. only orders that are not done yet. The counter shows "
+"how many records take part."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Decide: the field Odoo fills in"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The number the solver chooses for every record, e.g. 'Quantity To Produce'. "
+"Nothing is written until you apply."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Whole or decimal"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Integer = whole pieces (tables). Continuous = decimals (kilos, hours). Yes /"
+" No = pick or skip each record."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Goal: more or less?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Maximize profit or output, or Minimize cost or waste."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Goal: the value of one unit"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"For example 'Unit Margin': 300 per table, 200 per chair. Odoo adds it up "
+"over all records: margin x quantity."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Smallest and largest per record"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Optional, from a field or a fixed number. Example: never make more than the "
+"customer ordered."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Limits: what you cannot exceed"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"One line per limit, e.g. 'wood used must be at most 120 m'. Each line is "
+"summarized in plain words under it. Untick a line to try without it."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"For every record: today's value, the proposed value and the difference. "
+"Click the arrow at the end of a line to open the record."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The bottleneck"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"How much of each limit the plan uses. 'Bottleneck' = fully used: this is what stops you doing more.\n"
+"Shadow Price = what one more unit of that limit is worth, e.g. one more painting hour adds 100 to the profit."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "No plan possible? Read why"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"When the limits cannot all be met, this tab shows the smallest change that "
+"makes a plan possible, e.g. 'customer order: 35 to 30 tables'."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"That is the whole path for 'How much?': records, decide, goal, limits, Check Setup, Solve, read the gain and the bottleneck, apply.\n"
+"Try 'What-if scenarios' next to compare options."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Who does what? (assignment)"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Give each lead, job, order or student to the best person, machine or class, "
+"within capacity."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The question: who does what?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Example: put each job on the cheapest machine that can do it, without giving any machine more work than it can take.\n"
+"Every record gets exactly one resource."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The things to hand out: leads, work orders, tasks, deliveries..."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Decide: who gets it"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The field that receives the answer, e.g. 'Salesperson' or 'Work Center'. Its"
+" records are the resources Odoo chooses from."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Which resources"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Optional filter on the resources, e.g. only active machines or only one "
+"sales team."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Goal: the cost of each choice"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The same for everyone, a value on the resource (e.g. hourly rate), or record"
+" x resource (e.g. hours x rate). Odoo picks the cheapest total, or the "
+"highest if you maximize."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Limit: capacity"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"How much each resource can take, and how much each record needs. Leave it "
+"empty for one record per resource."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Limit: the right skill"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Optional: the record's needed skill must equal the resource's skill. A "
+"mismatch can be forbidden or just cost extra."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Must every record be assigned?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"If capacity may be short, untick it: some records stay unassigned at a "
+"penalty, instead of 'no plan possible'."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"For every record: today's resource next to the proposed one. Bold lines will"
+" change."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"That is the whole path for 'Who does what?': records, who gets it, cost, "
+"capacity and skills, Check Setup, Solve, compare, apply only the lines you "
+"want."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "When? (scheduling and Gantt)"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Give jobs start and end times: one job at a time per machine, in the right "
+"order, on time."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The question: when?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Example: plan this week's work orders so a machine never does two at once, painting waits for cutting, and orders are on time.\n"
+"Odoo writes a start and end on every record."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The jobs to plan: work orders, project tasks, maintenance requests..."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "How long each job takes"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "A field with the duration, in minutes, hours or days."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Limit: one job at a time"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The machine or person doing the job. Jobs on the same one never overlap."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Limit: the order of work"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Jobs listed here must finish first, e.g. cutting before painting."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Working hours"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Plan around the clock, or only in working hours with public holidays from a "
+"calendar."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "When work can begin"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "From now, from a fixed date, or from a 'not before' date on each job."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Soft = try to be on time, being late costs more for important jobs. Hard = "
+"must be on time, otherwise there is no plan."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Finish everything as early as possible, be late as little as possible, or "
+"finish important jobs first."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Decide: where the dates go"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The start and end date fields that receive the plan when you apply."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"For every job: today's start, the new start and end, and the minutes late "
+"(red)."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "See it on a Gantt"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The Gantt button draws the plan. We open it now."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"One row per machine or person. Purple = new times, gray = unchanged, red = "
+"late. Click a bar to open the job."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"That is the whole path for 'When?': jobs, duration, who does them, order of "
+"work, working hours, deadlines, goal, Check Setup, Solve, read the Gantt, "
+"apply."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Which route? (delivery routing)"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Which van visits which customer, in which order: fewest kilometres, within "
+"capacity and time windows."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The question: which route?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Example: two vans, seven deliveries. Which van goes where, in which order, driving as little as possible?\n"
+"Odoo writes the van, the stop number and the arrival time on every delivery."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The stops to visit: deliveries, sales orders, service calls..."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Where each stop is"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"From the customer on the record (its latitude and longitude), or from two "
+"fields. Check Setup lists customers with no location."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "How much each stop needs"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Pallets, boxes or kilos. A van never carries more than its capacity."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Time at the stop and opening hours"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Optional: minutes spent at each stop, and the earliest and latest arrival "
+"time."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Where vans start and end, and when they leave. Speed and road factor turn "
+"straight-line distance into driving time."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Your vans"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"One line per van: capacity, maximum km, and the record written on its "
+"deliveries (e.g. the driver)."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Goal: total km or fair routes"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Off = fewest kilometres in total. On = make the longest route as short as "
+"possible first, so no driver gets all the work."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Too many stops for today?"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"Tick 'Allow Skipping Stops' to get the best partial plan instead of 'no plan"
+" possible'. Skipped stops are listed."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "Decide: what is written"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"The fields that receive the van, the stop number and the arrival time when "
+"you apply."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "For every stop: the van, the stop number and the arrival time."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "See it on a map"
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid "The Map button draws the routes. We open it now."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"One colour per van, numbers show the visiting order, D is the depot. Click a"
+" van on the side to highlight its route."
+msgstr ""
+
+# odoo-javascript
+#. module: operations_research
+#: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
+msgid ""
+"That is the whole path for 'Which route?': stops, location, load, depot, "
+"vans, goal, Check Setup, Solve, read the map, apply."
+msgstr ""
