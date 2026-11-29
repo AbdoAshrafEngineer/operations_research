@@ -154,6 +154,41 @@ select,input[type=text],input[type=number]{font:16px inherit;font-family:inherit
 @media(max-width:600px){.dgl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}.side{border-inline-start:0;border-top:1px solid var(--line)}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{min-height:330px}.fld{grid-template-columns:minmax(0,1fr)}.grow,.gaxis{grid-template-columns:4.5em minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 6px}.top{padding-bottom:96px}}
+.start{list-style:none;counter-reset:st;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.start li{counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 12px 52px;position:relative;font-size:15px;color:var(--mut)}
+html[dir=rtl] .start li{padding:12px 52px 12px 14px}
+.start li::before{content:counter(st);position:absolute;inset-inline-start:12px;top:12px;width:28px;height:28px;border-radius:50%;background:#71639e;color:#fff;font-weight:700;display:grid;place-items:center}
+.start b{display:block;color:var(--ink);font-size:16px}
+.start a{color:var(--plum)}
+@media(max-width:760px){.start{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
+/* ---- premium, tight pass ---- */
+:root{--r:10px;--sh:0 1px 2px #1d14260d,0 6px 20px #1d142612}
+.band{padding:clamp(22px,3.2vw,40px) max(4vw,16px)}
+.top{padding-bottom:20px}
+.top .bar{margin-bottom:14px}
+h1{font-size:clamp(28px,4.2vw,42px);letter-spacing:-.02em}
+h2{font-size:clamp(22px,2.8vw,30px);letter-spacing:-.015em;margin-bottom:8px}
+h3{font-size:17px}
+p{line-height:1.6}
+.lead{font-size:17px;margin-bottom:14px}
+.card,.desk,.tbl,.sim,.start li,.panel{border-radius:var(--r)}
+.card,.desk{box-shadow:var(--sh);border-color:transparent}
+.cols{gap:20px}
+.sec{border-top:0}
+.sec:nth-of-type(even){background:var(--card)}
+button{border-radius:8px;font-weight:500}
+button.pri{box-shadow:0 1px 2px #1d142626}
+.msg{border-radius:8px}
+.nav .scroll{gap:2px}
+.nav a{border-radius:999px;font-size:14px;padding:8px 14px;color:var(--mut)}
+.nav a.on{background:#71639e;color:#fff}
+.start li{background:var(--card);box-shadow:var(--sh);border-color:transparent}
+.chip{background:var(--card);box-shadow:var(--sh);border-color:transparent}
+.simband{padding-top:10px}
+.ow{box-shadow:0 2px 6px #1d142614,0 18px 48px #1d14261f}
+.foot{padding-block:28px}
+/* phones: 44px touch targets, 16px inputs (no zoom on focus), comfortable switches */
+@media(max-width:767px){.ow .btn,.ow .o_tab,.ow .o_stat,.ow .o_pager button,.ow .o_kcard,.ow .o_list tr.clk td{min-height:44px}.ow .btn{padding:10px 14px}.ow input,.ow select{font-size:16px;min-height:40px}.ow .o_switch{width:44px;height:24px}.ow .o_switch::after{width:16px;height:16px;top:4px;inset-inline-start:4px}.ow .o_switch.on::after{inset-inline-start:24px}.ow .o_check,.ow .o_radio input,.ow .o_inline input{width:22px;height:22px}.ow .o_tour .btn{min-height:40px}input[type=range]{height:40px}.nav a{padding:12px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---------- Odoo 20 web client (values from web/static/src/scss/primary_variables.scss) ---------- */
 .ow{--o-primary:#71639e;--o-primary-hover:#5f5388;--o-active-bg:#e7e4f0;--o-bg:light-dark(#f8f9fa,#1b1d26);--o-card:light-dark(#ffffff,#262a36);--o-border:light-dark(#dee2e6,#3c3e4b);--o-g200:light-dark(#e9ecef,#30323f);--o-muted:light-dark(#6c757d,#a3a6b4);--o-ink:light-dark(#212529,#e4e4ea);--o-success:#28a745;--o-danger:#dc3545;--o-warning:#ffac00;--o-info:#17a2b8;--o-link:light-dark(#655891,#a99ed1)}
@@ -327,13 +362,13 @@ select,input[type=text],input[type=number]{font:16px inherit;font-family:inherit
       <span class="brand"><span class="en">Operations Research for Odoo · tutorial</span><span class="ar">بحوث العمليات لأودو · درس تفاعلي</span></span>
       <span id="m-head"></span>
     </div>
-    <h1><span class="en">Make the best plan in Odoo, step by step</span><span class="ar">اصنع أفضل خطة في أودو، خطوة بخطوة</span></h1>
-    <p><span class="en">Below is a working copy of the Operations Research app in Odoo 20. Click anything, or open <b>Tutorials</b> for a guided tour that points at every button. Operations research is the maths of the best decision when time, money and capacity are limited; every plan has three parts:</span><span class="ar">أدناه نسخة تعمل من تطبيق بحوث العمليات في أودو 20. انقر على أي شيء، أو افتح <b>الدروس التعليمية</b> لجولة إرشادية تشير إلى كل زر. بحوث العمليات هي رياضيات اتخاذ أفضل قرار حين يكون الوقت والمال والطاقة محدودة، ولكل خطة ثلاثة أجزاء:</span></p>
-    <div class="three">
-      <span class="chip"><span class="en">Decide: what Odoo fills in</span><span class="ar">القرار: ما يملؤه أودو</span></span>
-      <span class="chip"><span class="en">Goal: what "best" means</span><span class="ar">الهدف: معنى «الأفضل»</span></span>
-      <span class="chip"><span class="en">Limits: rules that must stay true</span><span class="ar">الحدود: قواعد يجب أن تبقى صحيحة</span></span>
-    </div>
+    <h1><span class="en">Learn Operations Research in Odoo</span><span class="ar">تعلّم بحوث العمليات في أودو</span></h1>
+    <p><span class="en">Odoo finds the best plan for your business. This page shows you how, in three steps.</span><span class="ar">يجد أودو أفضل خطة لعملك. هذه الصفحة تريك كيف، في ثلاث خطوات.</span></p>
+    <ol class="start">
+      <li><b><span class="en">Take the guided tour</span><span class="ar">خذ الجولة الإرشادية</span></b><span class="en">Two minutes. It points at every button.</span><span class="ar">دقيقتان، تشير إلى كل زر.</span></li>
+      <li><b><span class="en">Click around the app</span><span class="ar">جرّب التطبيق بنفسك</span></b><span class="en">A working copy of Odoo, right below.</span><span class="ar">نسخة تعمل من أودو، بالأسفل مباشرة.</span></li>
+      <li><b><span class="en">Learn the ideas</span><span class="ar">تعلّم الأفكار</span></b><a href="#basics"><span class="en">Short lessons under the app</span><span class="ar">دروس قصيرة تحت التطبيق</span></a></li>
+    </ol>
   </div>
 </header>
 
@@ -350,8 +385,15 @@ select,input[type=text],input[type=number]{font:16px inherit;font-family:inherit
   <a href="#quiz"><span class="en">8 · Quiz</span><span class="ar">٨ · اختبار</span></a>
 </div></nav>
 
-<section class="band play" id="basics">
+<section class="band play sec" id="basics">
   <div class="wrap">
+    <h2><span class="en">1 · Every plan has three parts</span><span class="ar">١ · لكل خطة ثلاثة أجزاء</span></h2>
+    <div class="three">
+      <span class="chip"><span class="en">Decide: what Odoo fills in</span><span class="ar">القرار: ما يملؤه أودو</span></span>
+      <span class="chip"><span class="en">Goal: what "best" means</span><span class="ar">الهدف: معنى «الأفضل»</span></span>
+      <span class="chip"><span class="en">Limits: rules that must stay true</span><span class="ar">الحدود: قواعد يجب أن تبقى صحيحة</span></span>
+    </div>
+    <p class="lead" style="margin-top:12px"><span class="en">Try it on a small workshop: move the limits, tap the chart to try your own plan, then press Solve.</span><span class="ar">جرّبها على ورشة صغيرة: حرّك الحدود، والمس الرسم لتجرب خطتك، ثم اضغط «حل».</span></p>
     <div id="m-desk"></div>
     <p class="small" style="margin-top:10px"><span class="en">A carpentry workshop makes tables (300 SAR profit) and chairs (200 SAR). A table uses 4 m of wood, 2 h of assembly and 1 h of painting; a chair 2 m, 4 h and 1 h. Click the chart to try your own plan, drag the limits, then press Solve. Sample numbers.</span><span class="ar">ورشة نجارة تصنع طاولات (ربح 300 ريال) وكراسي (200 ريال). تحتاج الطاولة 4 م خشب و2 س تجميع و1 س دهان، والكرسي 2 م و4 س و1 س. انقر على الرسم لتجرب خطتك، حرّك الحدود، ثم اضغط «حل». الأرقام أمثلة.</span></p>
     <div class="cols" style="margin-top:22px">
@@ -1272,7 +1314,7 @@ function sampleProblems() {
      filter: L2('Type = Delivery · State = Ready', 'النوع = توصيل · الحالة = جاهز'), caps: [4, 4], drop: false, balance: false,
      drivers: [L2('Khalid', 'خالد'), L2('Omar', 'عمر')], cur: STOPS.map(() => null)}];
 }
-const freshSim = () => ({burger: false, view: 'dashboard', pid: 1, rid: null, tab: 0, rtab: 0, dlg: null, bstep: 0, bq: 'lp', bname: '', tpl: null,
+const freshSim = () => ({burger: false, welcomeClosed: false, view: 'dashboard', pid: 1, rid: null, tab: 0, rtab: 0, dlg: null, bstep: 0, bq: 'lp', bname: '', tpl: null,
   runs: [], seq: 0, nextId: 5, from: 'problems', choose: false, pick: {}, toast: null, runsFilter: null, runsCrumb: null, probs: sampleProblems()});
 
 /** The "server": every action the web client can call, like a model's methods. */
@@ -1578,6 +1620,10 @@ class DashboardView extends SimBase {
       <button class="btn btn-primary" data-t="tutorials" t-on-click="() => this.act.go('tutorials')" t-esc="t(L2('Tutorials', 'الدروس التعليمية'))"/>
       <span class="o_stats"><button class="o_stat" t-esc="t(L2('7 days', '7 أيام'))"/><button class="o_stat" style="background:var(--o-active-bg)" t-esc="t(L2('30 days', '30 يومًا'))"/><button class="o_stat" t-esc="t(L2('90 days', '90 يومًا'))"/></span>
     </div>
+  </div>
+  <div class="o_alert info" style="font-size:15px;margin-bottom:14px" t-if="!ow.runs.length and !ow.welcomeClosed">
+    <b t-esc="t(L2('New here?', 'جديد هنا؟'))"/> <t t-esc="t(L2('Start the guided tour, or open Problems, pick one and press Solve.', 'ابدأ الجولة الإرشادية، أو افتح «المسائل» واختر مسألة واضغط «حل».'))"/>
+    <span class="o_btns" style="margin-top:8px"><button class="btn btn-primary" t-on-click="() => this.env.tour.start(0)" t-esc="t(L2('Start the guided tour', 'ابدأ الجولة الإرشادية'))"/><button class="btn btn-secondary" t-on-click="() => this.ow.welcomeClosed = true" t-esc="t(L2('Dismiss', 'إغلاق'))"/></span>
   </div>
   <div class="o_tiles"><div t-foreach="tiles" t-as="x" t-key="x_index" t-att-class="'o_tile ' + (x[2] or '')"><b t-esc="x[1]"/><span t-esc="t(x[0])"/></div></div>
   <div class="o_group" style="gap:16px">
@@ -2298,6 +2344,20 @@ const H = {status: [L2('Status', 'الحالة'), L2('Means', 'المعنى'), L
 mount(RefTable, document.getElementById('m-status'), {env, props: {head: H.status, rows: STATUS, boldFirst: true}});
 mount(RefTable, document.getElementById('m-msgs'), {env, props: {head: H.msgs, rows: MSGS}});
 mount(RefTable, document.getElementById('m-roles'), {env, props: {head: H.roles, rows: ROLES}});
+
+/* lesson menu: highlight the section in view (and keep it scrolled into view on phones) */
+{
+  const links = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const spy = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach(a => a.classList.toggle('on', a === byId.get(e.target.id)));
+      byId.get(e.target.id)?.scrollIntoView({block: 'nearest', inline: 'center'});
+    }
+  }, {rootMargin: '-45% 0px -50% 0px'});
+  byId.forEach((_, id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+}
 
 }
 </script>
