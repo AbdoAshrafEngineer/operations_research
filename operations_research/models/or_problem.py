@@ -346,19 +346,9 @@ class OrProblem(models.Model):
 
     def _or_check_path(self, model_name, path):
         """A value path must follow many2one links and end on a number."""
-        Model = self.env[model_name]
-        parts = path.split('.')
-        for i, part in enumerate(parts):
-            field = Model._fields.get(part)
-            if field is None:
-                raise ValidationError(self.env._("Unknown field %(field)s in %(path)s.", field=part, path=path))
-            if i < len(parts) - 1:
-                if field.type != 'many2one':
-                    raise ValidationError(self.env._(
-                        "%(path)s: only single links (many2one) can be followed.", path=path))
-                Model = self.env[field.comodel_name]
-            elif field.type not in NUMERIC_TYPES:
-                raise ValidationError(self.env._("%(path)s must end on a number field.", path=path))
+        message = self._or_path_problem(model_name, path)
+        if message:
+            raise ValidationError(message)
 
     @api.model
     def _or_path_num(self, record, path, default=0.0):

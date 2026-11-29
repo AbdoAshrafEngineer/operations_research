@@ -25,15 +25,18 @@
                             <field name="group_by_field_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="rhs_mode" widget="radio" invisible="not group_by_field_id"/>
                             <field name="rhs_value" invisible="rhs_mode == 'group_field'"/>
+                            <field name="rhs_unit" invisible="rhs_mode == 'group_field'"
+                                   placeholder="e.g. hours, kg, SAR"/>
                             <field name="rhs_field_id" invisible="rhs_mode != 'group_field'"
                                    required="rhs_mode == 'group_field'"
                                    options="{'no_create': True, 'no_open': True}"/>
                             <field name="active" widget="boolean_toggle"/>
                         </group>
                     </group>
-                    <div class="alert alert-info mb-0" role="status">
+                    <div class="alert alert-info mb-2" role="status">
                         <field name="summary" readonly="1" class="fw-bold"/>
                     </div>
+                    <field name="coef_preview" nolabel="1" readonly="1" invisible="not coef_preview"/>
                 </sheet>
             </form>
         </field>
@@ -163,6 +166,7 @@
                                     <field name="ub_value" invisible="ub_field_id or ub_infinite"/>
                                 </group>
                             </group>
+                            <field name="objective_preview" nolabel="1" readonly="1" invisible="not objective_preview"/>
                         </page>
                         <page string="Constraints" name="lp_constraints" invisible="problem_type != 'lp'">
                             <field name="constraint_ids" context="{'default_problem_id': id}">
@@ -173,6 +177,8 @@
                                     <field name="active" widget="boolean_toggle"/>
                                 </list>
                             </field>
+                            <field name="constraints_preview" nolabel="1" readonly="1" invisible="not constraints_preview"
+                                   class="d-block mt-3"/>
                         </page>
                         <page string="Assignment" name="assignment" invisible="problem_type != 'assignment'">
                             <group>

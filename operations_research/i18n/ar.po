@@ -5416,6 +5416,8 @@ msgid "Unexpected error: %s"
 msgstr "خطأ غير متوقع: %s"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder_limit__rhs_unit
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_constraint__rhs_unit
 #: model:ir.model.fields,field_description:operations_research.field_or_run_kpi__unit
 msgid "Unit"
 msgstr "الوحدة"
@@ -6119,3 +6121,268 @@ msgstr "≤ على الأكثر"
 #: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__>=
 msgid "≥ At least"
 msgstr "≥ على الأقل"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "%(name)s mixes units: %(units)s. They will be added as plain numbers."
+msgstr "%(name)s تخلط وحدات مختلفة: %(units)s. ستُجمع كأرقام مجرّدة."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "%(name)s: %(empty)s of %(total)s record(s) are empty or 0."
+msgstr "%(name)s: %(empty)s من %(total)s سجل فارغة أو صفر."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"%(what)s adds up %(label)s in different units: %(units)s. Odoo adds the "
+"numbers as they are, so 1 %(first)s counts the same as 1 %(second)s. Filter "
+"the records to one unit, or use a field that is already converted."
+msgstr ""
+"%(what)s يجمع %(label)s بوحدات مختلفة: %(units)s. يجمع أودو الأرقام كما هي، "
+"فيُحسب 1 %(first)s مثل 1 %(second)s تمامًا. صفِّ السجلات لتكون بوحدة واحدة، "
+"أو استخدم حقلًا محوَّلًا مسبقًا."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"%(what)s: each record uses %(label)s in %(value)s, but the limit is written "
+"in %(limit)s. Write the limit in %(value)s too."
+msgstr ""
+"%(what)s: كل سجل يستهلك %(label)s بوحدة %(value)s، لكن الحد مكتوب بوحدة "
+"%(limit)s. اكتب الحد بوحدة %(value)s أيضًا."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__coef_preview
+msgid "A few real records and the value this constraint reads on each."
+msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها هذا القيد من كل منها."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__constraints_preview
+msgid "A few real records with the value each constraint reads."
+msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها كل قيد."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__objective_preview
+msgid ""
+"A few real records with today's decision value and the goal value Odoo will "
+"use."
+msgstr ""
+"بعض السجلات الحقيقية مع قيمة القرار الحالية وقيمة الهدف التي سيستخدمها أودو."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "All %s record(s) have a value."
+msgstr "كل السجلات (%s) لها قيمة."
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_constraint__coef_preview
+msgid "Coef Preview"
+msgstr "معاينة الوزن"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__constraints_preview
+msgid "Constraints Preview"
+msgstr "معاينة القيود"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__decide_preview
+msgid "Decide Preview"
+msgstr "معاينة القرار"
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
+msgid ""
+"Example: Budget · Unit Price · at most · 30,000 · SAR. Write the unit: Check"
+" Setup warns if the records use another one."
+msgstr ""
+"مثال: الميزانية · سعر الوحدة · على الأكثر · 30,000 · ريال. اكتب الوحدة: "
+"سينبّهك فحص الإعداد إن كانت السجلات تستخدم وحدة أخرى."
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__goal_preview
+msgid "Goal Preview"
+msgstr "معاينة الهدف"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Goal: %s"
+msgstr "الهدف: %s"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "Limit %s"
+msgstr "الحد %s"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__limits_preview
+msgid "Limits Preview"
+msgstr "معاينة الحدود"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_builder.py:0
+msgid "Maximum: "
+msgstr "الحد الأقصى: "
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "No record matches the filter yet, so there is nothing to preview."
+msgstr "لا يطابق أي سجل عامل التصفية بعد، فلا يوجد ما يُعرض."
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_preview
+msgid "Objective Preview"
+msgstr "معاينة الهدف"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Pick a number"
+msgstr "اختر حقلًا رقميًا"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The cost"
+msgstr "التكلفة"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "The field %(field)s does not exist on %(model)s."
+msgstr "الحقل %(field)s غير موجود في %(model)s."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The goal"
+msgstr "الهدف"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The load"
+msgstr "الحمل"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The load of each stop"
+msgstr "حمولة كل نقطة توقف"
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_builder_limit__rhs_unit
+msgid "The unit of the amount (hours, kg, SAR...)."
+msgstr "وحدة الكمية (ساعات، كجم، ريال...)."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__rhs_unit
+msgid ""
+"The unit the limit is written in (hours, kg, SAR...). Check Setup warns when"
+" the records use another unit."
+msgstr ""
+"الوحدة المكتوب بها الحد (ساعات، كجم، ريال...). ينبّهك فحص الإعداد إن كانت "
+"السجلات تستخدم وحدة أخرى."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_builder.py:0
+msgid "Today: "
+msgstr "الحالي: "
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Today: %s"
+msgstr "الحالي: %s"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "What Odoo reads (first %(rows)s of %(total)s records)"
+msgstr "ما يقرؤه أودو (أول %(rows)s من %(total)s سجل)"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Yes"
+msgstr "نعم"
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_constraint_view_form
+msgid "e.g. hours, kg, SAR"
+msgstr "مثل: ساعات، كجم، ريال"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "empty"
+msgstr "فارغ"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "hours"
+msgstr "ساعات"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "minutes"
+msgstr "دقائق"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"“%(label)s” holds several records, so Odoo cannot read one number through "
+"it. Pick a number on the record itself instead."
+msgstr ""
+"«%(label)s» يحوي عدة سجلات، فلا يستطيع أودو قراءة رقم واحد من خلاله. اختر "
+"رقمًا من السجل نفسه."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"“%(label)s” is a %(kind)s field, not a number. Pick a number field such as a"
+" price, a quantity or hours."
+msgstr ""
+"«%(label)s» حقل من نوع %(kind)s وليس رقمًا. اختر حقلًا رقميًا مثل السعر أو "
+"الكمية أو الساعات."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"“%(label)s” is a link to another record, not a number. Open it with the "
+"arrow and pick a number inside it, for example %(example)s."
+msgstr ""
+"«%(label)s» رابط إلى سجل آخر وليس رقمًا. افتحه بالسهم واختر رقمًا بداخله، "
+"مثل %(example)s."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"“%(label)s” is a link to another record, not a number. Pick a number field "
+"such as a price, a quantity or hours."
+msgstr ""
+"«%(label)s» رابط إلى سجل آخر وليس رقمًا. اختر حقلًا رقميًا مثل السعر أو "
+"الكمية أو الساعات."

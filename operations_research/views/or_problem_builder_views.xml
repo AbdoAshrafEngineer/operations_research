@@ -62,6 +62,7 @@
                         <field name="sequence_field_id" invisible="question != 'routing'" options="{'no_create': True, 'no_open': True}"/>
                         <field name="eta_field_id" invisible="question != 'routing'" options="{'no_create': True, 'no_open': True}"/>
                     </group>
+                    <field name="decide_preview" nolabel="1" readonly="1" invisible="not decide_preview" class="d-block mt-2"/>
                 </div>
 
                 <!-- 4. Goal -->
@@ -84,6 +85,7 @@
                         <div colspan="2" class="mb-2">The goal is built in: <strong>the fewest kilometres</strong>.</div>
                         <field name="route_balance"/>
                     </group>
+                    <field name="goal_preview" nolabel="1" readonly="1" invisible="not goal_preview" class="d-block mt-2"/>
                 </div>
 
                 <!-- 5. Limits -->
@@ -103,9 +105,10 @@
                                 <field name="coef_path" widget="field_selector" options="{'model': 'model_name'}"/>
                                 <field name="operator"/>
                                 <field name="rhs_value"/>
+                                <field name="rhs_unit" placeholder="e.g. hours, kg, SAR"/>
                             </list>
                         </field>
-                        <p class="text-muted small">Example: Budget · Unit Price · at most · 30,000</p>
+                        <p class="text-muted small">Example: Budget · Unit Price · at most · 30,000 · SAR. Write the unit: Check Setup warns if the records use another one.</p>
                     </div>
                     <group invisible="question != 'assignment'">
                         <field name="capacity_field_id" options="{'no_create': True, 'no_open': True}"
@@ -132,6 +135,7 @@
                                invisible="not vehicle_field_id"/>
                         <field name="vehicle_match_count" string="Vehicles" invisible="not vehicle_field_id"/>
                     </group>
+                    <field name="limits_preview" nolabel="1" readonly="1" invisible="not limits_preview" class="d-block mt-2"/>
                 </div>
 
                 <!-- 6. Review -->
