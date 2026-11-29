@@ -54,8 +54,10 @@ class OrProblem(models.Model):
                                       help="When capacity or time is short, skip stops instead of failing.")
     route_drop_penalty_km = fields.Float(string='Skip Penalty (km)', default=1000.0,
                                          help="A skipped stop costs as much as driving this many km.")
-    route_balance = fields.Boolean(string='Balance Routes',
-                                   help="Prefer routes of similar length over the shortest total.")
+    route_balance = fields.Boolean(
+        string='Balance Routes',
+        help="Make the longest route as short as possible first (each km of the longest route counts "
+             "100 times a km of the total), then the shortest total.")
     route_vehicle_field_id = fields.Many2one(
         'ir.model.fields', string='Write Vehicle To', ondelete='set null',
         domain="[('model_id', '=', model_id), ('ttype', '=', 'many2one')]")
@@ -90,6 +92,20 @@ class OrProblem(models.Model):
                 if field:
                     problem._check_writable_field(field)
             problem.route_vehicle_ids._check_target_ref()
+
+    # Above this many stops the route search improves its plan until the time limit, so it always
+    # uses the whole time limit: such problems are solved in the background.
+    ROUTING_SYNC_MAX_STOPS = 10
+
+    def _or_can_solve_now(self):
+        if self.problem_type == 'routing' and self.record_count > self.ROUTING_SYNC_MAX_STOPS:
+            return False
+        return super()._or_can_solve_now()
+
+    def _or_auto_apply_refusal_routing(self, run):
+        # the route search never proves a plan is the best; it returns the best plan found in
+        # the time limit, which is what a person would apply too
+        return False
 
     def _or_estimate_size_routing(self, count):
         return count * max(len(self.route_vehicle_ids.filtered('active')), 1)

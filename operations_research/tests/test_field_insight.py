@@ -4,7 +4,7 @@ from odoo.tests import Form, tagged
 from .common import OrCase
 
 
-@tagged('post_install', '-at_install')
+@tagged('post_install', '-at_install', 'operations_research')
 class TestFieldInsight(OrCase):
     """Picking the right field: plain-words errors, value previews, unit checks."""
 

@@ -13,12 +13,20 @@ from odoo.tools.safe_eval import safe_eval, datetime as safe_datetime, dateutil 
 
 from ..tools import linear
 from .or_run import SOLVER_STATUS
+from .res_config_settings import default_solver_threads
 
 _logger = logging.getLogger(__name__)
 
 NUMERIC_TYPES = ('float', 'integer', 'monetary')
+# Writes to these fields are not configuration changes (chatter, activities, followers).
+NON_CONFIG_PREFIXES = ('message_', 'activity_', 'website_message_')
 MATCH_TYPES = ('char', 'selection', 'many2one', 'integer', 'boolean')
 MAX_CONFLICT_ANALYSIS_LINES = 20
+
+
+def _or_round(value):
+    value = round(value, 4)
+    return ('%d' % value) if value == int(value) else ('%s' % value)
 
 
 def field_value_key(value):
@@ -129,8 +137,10 @@ class OrProblem(models.Model):
         string='When Not Matching', default='forbid', required=True)
     assign_mismatch_penalty = fields.Float(string='Mismatch Penalty', default=100.0)
     assign_all = fields.Boolean(string='Every Record Must Be Assigned', default=True)
-    assign_unassigned_penalty = fields.Float(string='Unassigned Penalty', default=1000.0,
-                                             help="Cost of leaving a record unassigned (when minimizing).")
+    assign_unassigned_penalty = fields.Float(
+        string='Unassigned Penalty', default=0.0,
+        help="Cost of leaving a record unassigned (when minimizing). 0 = automatic: higher than any "
+             "assignment, so records are left out only when no resource can take them.")
 
     # ------------------------------------------------------------------
     # Solver parameters
@@ -140,7 +150,7 @@ class OrProblem(models.Model):
     mip_gap = fields.Float(string='Accepted Gap (%)', default=0.0,
                            help="Stop integer search when the solution is within this % of the best bound.")
     num_workers = fields.Integer(string='Solver Threads',
-                                 default=lambda self: self._default_param('num_workers', 1))
+                                 default=lambda self: self._default_param('num_workers', default_solver_threads()))
 
     # ------------------------------------------------------------------
     # Scenarios
@@ -167,8 +177,9 @@ class OrProblem(models.Model):
                                             "Only an Optimization Manager can choose another user.")
     schedule_auto_apply = fields.Boolean(
         string='Apply Automatically', groups='operations_research.group_or_manager', copy=False,
-        help="Apply results automatically when the solver proves optimality and no record "
-             "changed since solving. The 'Run As' user must be an Optimization Manager.")
+        help="Apply results automatically when the plan is proven best (or within the accepted gap; "
+             "delivery routes: as soon as a plan is found) and no record changed since solving. "
+             "The 'Run As' user must be an Optimization Manager.")
 
     run_ids = fields.One2many('or.run', 'problem_id', string='Runs')
     run_count = fields.Integer(compute='_compute_run_stats')
@@ -206,17 +217,37 @@ class OrProblem(models.Model):
     def write(self, vals):
         self._or_check_schedule_user(vals)
         res = super().write(vals)
-        if not self._or_is_manager():
-            # A manager approved automatic apply for the configuration they saw; any later
-            # change by a non-manager must be approved again.
-            auto = self.sudo().filtered('schedule_auto_apply')
-            if auto:
-                auto.schedule_auto_apply = False
-                for problem in auto:
-                    problem.message_post(body=self.env._(
-                        "Automatic apply was turned off because %s changed the problem. "
-                        "An Optimization Manager can turn it on again.", self.env.user.name))
+        if any(not fname.startswith(NON_CONFIG_PREFIXES) for fname in vals):
+            self._or_config_changed()
         return res
+
+    def _or_config_changed(self):
+        """A non-manager changed the problem (or one of its limits or vehicles).
+
+        A manager approved automatic apply, and chose whose rights scheduled runs use, for the
+        configuration they saw. After a change by someone else both are taken back: automatic
+        apply is turned off and scheduled runs use the rights of the person who made the change,
+        so nobody can point a manager's rights at data they may not read themselves.
+        """
+        if self._or_is_manager():
+            return
+        problems = self.sudo().exists()
+        user = self.env.user
+        auto = problems.filtered('schedule_auto_apply')
+        if auto:
+            auto.schedule_auto_apply = False
+            for problem in auto:
+                problem.message_post(body=self.env._(
+                    "Automatic apply was turned off because %s changed the problem. "
+                    "An Optimization Manager can turn it on again.", user.name))
+        borrowed = problems.filtered(lambda p: p.schedule_user_id and p.schedule_user_id != user)
+        for problem in borrowed:
+            previous = problem.schedule_user_id
+            problem.schedule_user_id = user
+            problem.message_post(body=self.env._(
+                "Scheduled runs now use the access rights of %(user)s, who changed the problem "
+                "(they used the rights of %(previous)s). An Optimization Manager can choose another "
+                "user again.", user=user.name, previous=previous.name))
 
     # ------------------------------------------------------------------
     # Defaults / computes
@@ -322,6 +353,11 @@ class OrProblem(models.Model):
                 if problem.var_field_id.ttype == 'boolean' and problem.var_type != 'binary':
                     raise ValidationError(self.env._(
                         "A Yes/No decision field requires the variable type 'Yes / No (0-1)'."))
+                if problem.var_field_id.ttype == 'integer' and problem.var_type == 'continuous':
+                    raise ValidationError(self.env._(
+                        "%(field)s holds whole numbers: choose the variable type 'Integer' (or "
+                        "'Yes / No'), otherwise rounding the result could break your limits.",
+                        field=problem.var_field_id.field_description))
             if problem.assign_field_id:
                 problem._check_writable_field(problem.assign_field_id)
 
@@ -387,9 +423,10 @@ class OrProblem(models.Model):
     # Helpers
     # ------------------------------------------------------------------
     def _or_eval_context(self):
+        # Only plain values: filters are written by Designers, and any record put here (such as
+        # the current user) would let a filter call ORM methods, e.g. ``user.sudo().write(...)``.
         return {
             'uid': self.env.uid,
-            'user': self.env.user,
             'company_id': self.env.company.id,
             'company_ids': self.env.companies.ids,
             'datetime': safe_datetime,
@@ -517,12 +554,37 @@ class OrProblem(models.Model):
         }
 
     def _or_can_solve_now(self):
-        """Solve inside the web request only when it surely ends before the request limit."""
+        """Solve inside the web request only when it surely ends before the request limit.
+
+        A solve takes at most twice its time limit: the search itself, then (only when it finds
+        no solution) the analysis that explains why.
+        """
         max_seconds = self._default_param('sync_max_seconds', 60)
         budget = self._or_server_time_budget()
         if budget:
-            max_seconds = min(max_seconds, budget // 2)
-        return (self.time_limit or 30) <= max_seconds
+            max_seconds = min(max_seconds, budget)
+        return 2 * (self.time_limit or 30) <= max_seconds
+
+    def _or_auto_apply_refusal(self, run):
+        """Why ``run`` must not be applied without a person (False when it may be)."""
+        self.ensure_one()
+        _ = self.env._
+        if run.solver_status == 'optimal':
+            return False
+        if run.solver_status != 'feasible':
+            status = dict(run._fields['solver_status']._description_selection(self.env))
+            return _("the solver found no plan to apply (%s).", status.get(run.solver_status, '-'))
+        method = getattr(self, '_or_auto_apply_refusal_%s' % self.problem_type, None)
+        return method(run) if method else self._or_auto_apply_refusal_gap(run)
+
+    def _or_auto_apply_refusal_gap(self, run):
+        """A plan not proven best is applied only when it is within the accepted gap."""
+        if self.mip_gap and run.gap <= self.mip_gap + 1e-9:
+            return False
+        return self.env._(
+            "the plan was not proven to be the best in the time limit (gap %(gap)s%%, accepted "
+            "gap %(accepted)s%%). Raise the time limit or the accepted gap.",
+            gap=round(run.gap, 2), accepted=round(self.mip_gap, 2))
 
     # ------------------------------------------------------------------
     # Dispatch: templates implement _or_check_<type>, _or_solve_<type>,
@@ -618,18 +680,28 @@ class OrProblem(models.Model):
             ub = self.ub_value
         return lb, ub
 
+    def _or_lp_var_type(self):
+        """Variable type actually solved: a whole-number field always gets whole numbers."""
+        if self.var_field_id.ttype == 'integer' and self.var_type == 'continuous':
+            return 'integer'
+        return self.var_type
+
     def _or_lp_build(self, records):
         variables, objective, bad_bounds = [], {}, []
+        var_type = self._or_lp_var_type()
         for record in records:
             lb, ub = self._or_lp_bounds(record)
             if ub is not None and lb is not None and lb > ub + linear.EPS:
                 bad_bounds.append(record.display_name)
-            variables.append({'key': record.id, 'lb': lb, 'ub': ub, 'type': self.var_type})
+            variables.append({'key': record.id, 'lb': lb, 'ub': ub, 'type': var_type})
             objective[record.id] = self._or_path_num(record, self.objective_path, 0.0)
         if bad_bounds:
             raise UserError(self.env._(
                 "Minimum is greater than maximum for: %s", ', '.join(bad_bounds[:10])))
         constraints, rows_meta, log = [], {}, []
+        if var_type != self.var_type:
+            log.append(self.env._("%s holds whole numbers, so the plan was solved in whole numbers.",
+                                  self.var_field_id.field_description))
         for line in self.constraint_ids.filtered('active').sorted('sequence'):
             for row in line._or_build_rows(records, log):
                 constraints.append(row)
@@ -719,39 +791,66 @@ class OrProblem(models.Model):
         return broken
 
     def _or_lp_explain_infeasibility(self, variables, objective, constraints, rows_meta):
-        """Find constraint lines whose removal alone restores feasibility."""
-        line_ids = list(dict.fromkeys(meta['line_id'] for meta in rows_meta.values()))
-        log = []
-        conflicts = self.env['or.problem.constraint']
-        if not line_ids:
-            log.append(self.env._("Infeasible because of the variable bounds (minimum/maximum)."))
-            return conflicts, log
-        if len(line_ids) > MAX_CONFLICT_ANALYSIS_LINES:
-            log.append(self.env._("Too many constraints to analyse infeasibility automatically."))
-            return conflicts, log
+        """Explain an infeasible program in business words, within one time limit.
+
+        1. Elastic repair: the smallest change of the limits that makes the plan possible
+           ("Plant 3: limit 18 -> 24 h"). If even that fails, the minimum/maximum are the cause.
+        2. Then, with the time left, the limits whose removal alone makes the plan possible
+           (each of them is part of the conflict).
+        """
+        _ = self.env._
+        Constraint = self.env['or.problem.constraint']
+        conflicts, log = Constraint, []
         kwargs = self._or_solver_kwargs()
-        deadline = time.monotonic() + max(kwargs['time_limit'], 10)
-        for line_id in line_ids:
-            remaining = deadline - time.monotonic()
-            if remaining < 1:
-                log.append(self.env._("Infeasibility analysis stopped early (time limit)."))
-                break
-            kwargs['time_limit'] = min(10, remaining)
-            subset = [c for c in constraints if rows_meta[c['key']]['line_id'] != line_id]
-            result = linear.solve_linear(variables, {}, subset, **kwargs)
-            if result['status'] in linear.SOLUTION_STATUSES:
-                conflicts |= conflicts.browse(line_id)
-        if conflicts:
-            log.append(self.env._("Removing any one of these constraints makes the problem feasible: %s",
-                                  ', '.join(conflicts.mapped('name'))))
-        else:
-            # try removing all constraints: if still infeasible, bounds are the culprit
-            result = linear.solve_linear(variables, {}, [], **kwargs)
-            if result['status'] not in linear.SOLUTION_STATUSES:
-                log.append(self.env._("Infeasible because of the variable bounds (minimum/maximum)."))
+        deadline = time.monotonic() + kwargs['time_limit']
+
+        def time_left():
+            return deadline - time.monotonic()
+
+        if not constraints:
+            log.append(_("Infeasible because of the variable bounds (minimum/maximum)."))
+            return conflicts, log
+        repair = linear.elastic_repair(variables, constraints, time_limit=max(time_left(), 1),
+                                       num_threads=kwargs['num_threads'])
+        if repair['status'] not in linear.SOLUTION_STATUSES:
+            if repair['status'] == linear.INFEASIBLE:
+                log.append(_("Infeasible because of the variable bounds (minimum/maximum)."))
             else:
-                log.append(self.env._("Several constraints conflict together; "
-                                      "no single constraint explains it."))
+                log.append(_("Infeasibility analysis stopped early (time limit)."))
+            return conflicts, log
+        changes = []
+        repaired_lines = Constraint
+        for key, change in repair['changes'].items():
+            meta = rows_meta[key]
+            line = Constraint.browse(meta['line_id'])
+            repaired_lines |= line
+            unit = (' %s' % line.rhs_unit) if line.rhs_unit else ''
+            changes.append(_("%(limit)s: %(old)s → %(new)s%(unit)s",
+                             limit=meta['name'], old=_or_round(meta['rhs']),
+                             new=_or_round(meta['rhs'] + change), unit=unit))
+        if changes:
+            shown = changes[:10] + (['…'] if len(changes) > 10 else [])
+            log.append(_("One way to make the plan possible, changing the limits as little as "
+                         "possible: %s", '; '.join(shown)))
+
+        line_ids = list(dict.fromkeys(meta['line_id'] for meta in rows_meta.values()))
+        if len(line_ids) <= MAX_CONFLICT_ANALYSIS_LINES:
+            for line_id in line_ids:
+                if time_left() < 1:
+                    log.append(_("Infeasibility analysis stopped early (time limit)."))
+                    break
+                subset = [c for c in constraints if rows_meta[c['key']]['line_id'] != line_id]
+                result = linear.solve_linear(variables, {}, subset, time_limit=min(10, time_left()),
+                                             num_threads=kwargs['num_threads'])
+                if result['status'] in linear.SOLUTION_STATUSES:
+                    conflicts |= Constraint.browse(line_id)
+        if conflicts:
+            log.append(_("Removing any one of these constraints makes the problem feasible: %s",
+                         ', '.join(conflicts.mapped('name'))))
+        else:
+            conflicts = repaired_lines
+            if len(conflicts) > 1:
+                log.append(_("Several constraints conflict together; no single constraint explains it."))
         return conflicts, log
 
     def _or_snapshot_lp(self, records):
@@ -824,10 +923,13 @@ class OrProblem(models.Model):
                    if not any((task.id, res.id) in allowed for res in resources)]
         if orphans:
             log.append(self.env._("No matching resource for: %s", ', '.join(orphans[:20])))
+        penalty = self._or_unassigned_penalty(costs, len(tasks), maximize, log)
         result = linear.solve_assignment(
             tasks.ids, resources.ids, costs, loads, capacities, allowed=allowed,
-            assign_all=self.assign_all, unassigned_penalty=self.assign_unassigned_penalty,
+            assign_all=self.assign_all, unassigned_penalty=penalty,
             maximize=maximize, **self._or_solver_kwargs())
+        if result.get('exact_costs') is False:
+            log.append(self.env._("Costs were rounded to 6 decimals for the solver."))
         fname = self.assign_field_id.name
         snapshot = self._or_snapshot_assignment(tasks)
         res_by_id = {res.id: res for res in resources}
@@ -884,6 +986,22 @@ class OrProblem(models.Model):
                                      sum(1 for task in tasks if proposed[task.id]), better='higher'))
         result.update({'lines': lines, 'constraint_lines': constraint_lines, 'log': log, 'kpis': kpis})
         return result
+
+    def _or_unassigned_penalty(self, costs, task_count, maximize, log):
+        """Penalty of an unassigned record; 0 means automatic (always assign when possible)."""
+        if self.assign_all or maximize:
+            return self.assign_unassigned_penalty
+        worst = max((abs(cost) for cost in costs.values()), default=0.0)
+        if not self.assign_unassigned_penalty:
+            # more than any change of total cost that one more assignment can cause
+            return (2 * task_count + 1) * worst + 1.0
+        if self.assign_unassigned_penalty <= worst:
+            log.append(self.env._(
+                "Leaving a record unassigned costs %(penalty)s, less than some assignments (up to "
+                "%(cost)s): records may be left out on purpose. Set the Unassigned Penalty to 0 "
+                "(automatic) to assign as many records as possible.",
+                penalty=_or_round(self.assign_unassigned_penalty), cost=_or_round(worst)))
+        return self.assign_unassigned_penalty
 
     def _or_snapshot_assignment(self, records):
         fname = self.assign_field_id.name

@@ -67,5 +67,55 @@
             <field name="model_id" ref="model_or_run_kpi"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
         </record>
+        <!-- A run shows data read with its user's rights (record names, values): users only see
+             their own runs, managers see every run of their companies. -->
+        <record id="or_run_own_rule" model="ir.rule">
+            <field name="name">Optimization run: own runs</field>
+            <field name="model_id" ref="model_or_run"/>
+            <field name="groups" eval="[(4, ref('group_or_user'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        </record>
+        <record id="or_run_all_rule" model="ir.rule">
+            <field name="name">Optimization run: all runs (managers)</field>
+            <field name="model_id" ref="model_or_run"/>
+            <field name="groups" eval="[(4, ref('group_or_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="or_run_line_own_rule" model="ir.rule">
+            <field name="name">Optimization result: own runs</field>
+            <field name="model_id" ref="model_or_run_line"/>
+            <field name="groups" eval="[(4, ref('group_or_user'))]"/>
+            <field name="domain_force">[('run_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="or_run_line_all_rule" model="ir.rule">
+            <field name="name">Optimization result: all runs (managers)</field>
+            <field name="model_id" ref="model_or_run_line"/>
+            <field name="groups" eval="[(4, ref('group_or_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="or_run_constraint_own_rule" model="ir.rule">
+            <field name="name">Optimization constraint result: own runs</field>
+            <field name="model_id" ref="model_or_run_constraint"/>
+            <field name="groups" eval="[(4, ref('group_or_user'))]"/>
+            <field name="domain_force">[('run_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="or_run_constraint_all_rule" model="ir.rule">
+            <field name="name">Optimization constraint result: all runs (managers)</field>
+            <field name="model_id" ref="model_or_run_constraint"/>
+            <field name="groups" eval="[(4, ref('group_or_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="or_run_kpi_own_rule" model="ir.rule">
+            <field name="name">Optimization benefit: own runs</field>
+            <field name="model_id" ref="model_or_run_kpi"/>
+            <field name="groups" eval="[(4, ref('group_or_user'))]"/>
+            <field name="domain_force">[('run_id.user_id', '=', user.id)]</field>
+        </record>
+        <record id="or_run_kpi_all_rule" model="ir.rule">
+            <field name="name">Optimization benefit: all runs (managers)</field>
+            <field name="model_id" ref="model_or_run_kpi"/>
+            <field name="groups" eval="[(4, ref('group_or_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
     </data>
 </odoo>

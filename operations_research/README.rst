@@ -52,6 +52,25 @@ Usage
 
 Runs are executed with the access rights of the user who launched them.
 
+Security and limits
+===================
+
+* Users see only their own runs and results; Optimization Managers see every run of their
+  companies.
+* Filters accept plain values only: ``uid``, ``company_id``, ``company_ids``,
+  ``context_today()``, ``relativedelta``, ``datetime``, ``dateutil`` and ``time``.
+  Records such as ``user`` are not available in filters.
+* When a non-manager changes a scheduled problem (or one of its limits or vehicles),
+  *Apply Automatically* is turned off and *Run As* becomes that person.
+* *Apply Automatically* applies a plan proven best, a plan within the *Accepted Gap*, or any
+  delivery-route plan (the route search never proves optimality). Otherwise the run's chatter
+  says why it was not applied.
+* A solve takes at most twice its time limit: the search, then, only when no plan exists, the
+  analysis explaining why. Problems that cannot finish within the web request limit, and
+  routing problems with more than 10 stops, are solved in the background.
+* Scheduling within working hours uses one calendar for every resource; leaves of a single
+  employee or machine are not taken into account.
+
 Extending (developer plugins)
 =============================
 
@@ -80,6 +99,27 @@ Tests
 
 Changelog
 =========
+
+1.3.1
+-----
+
+* Security: filters can no longer reach records (a Designer could call ORM methods from a
+  filter); a non-manager who changes a scheduled problem, a limit or a vehicle now makes
+  scheduled runs use their own rights; users see only their own runs.
+* Assignment with one record per slot is solved as a min-cost flow, exact and much faster
+  (2,000 records x 100 resources: from about 24 s to under 1 s). Other assignments build their
+  model without repeated scans.
+* Unassigned Penalty 0 (new default) means automatic: records are left out only when no
+  resource can take them. A penalty lower than the costs is flagged in the log.
+* Infeasible plans: the log shows the smallest change of the limits that makes the plan
+  possible (``Plant 3: 18 → 24 h``); impossible hard deadlines name the jobs and how late
+  they would be. The analysis shares one time limit.
+* Apply Automatically works for delivery routes and for plans within the accepted gap, and
+  explains in the chatter when it does not apply.
+* A whole-number decision field requires whole-number variables; older problems are solved in
+  whole numbers.
+* Default solver threads: up to 4 (CP-SAT schedules search much better with several threads).
+* Routing with more than 10 stops is solved in the background.
 
 1.2.1
 -----

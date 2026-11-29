@@ -77,12 +77,12 @@ class OrProblemBuilder(models.TransientModel):
                                   string='Best Means', default='max', required=True)
     goal_path = fields.Char(string='Of This Value')
     assign_goal = fields.Selection([('spread', 'Just give every record a good match'),
-                                    ('cost', 'Lowest total cost')], string='Best Means', default='spread', required=True)
+                                    ('cost', 'Lowest total cost')], string='Best Assignment Means', default='spread', required=True)
     res_cost_field_id = fields.Many2one('ir.model.fields', string='Cost of Each Choice', ondelete='cascade',
         domain="[('model', '=', resource_model), ('ttype', 'in', ('float', 'integer', 'monetary'))]")
     sched_goal = fields.Selection([('makespan', 'Finish everything as early as possible'),
                                    ('tardiness', 'Be late as little as possible'),
-                                   ('completion', 'Finish each job early')], string='Best Means', default='makespan',
+                                   ('completion', 'Finish each job early')], string='Best Schedule Means', default='makespan',
                                   required=True)
     deadline_field_id = fields.Many2one('ir.model.fields', string='Due Date', ondelete='cascade',
         domain="[('model_id', '=', model_id), ('ttype', '=', 'datetime')]")

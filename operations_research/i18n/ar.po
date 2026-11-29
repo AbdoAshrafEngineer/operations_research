@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 15:22+0000\n"
-"PO-Revision-Date: 2026-11-20 15:22+0000\n"
+"POT-Creation-Date: 2026-11-29 14:56+0000\n"
+"PO-Revision-Date: 2026-11-29 14:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar\n"
@@ -127,9 +127,25 @@ msgstr "%(count)s محطة بلا حمولة: %(names)s"
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"%(field)s holds whole numbers: choose the variable type 'Integer' (or 'Yes /"
+" No'), otherwise rounding the result could break your limits."
+msgstr ""
+"الحقل %(field)s يحتوي على أعداد صحيحة: اختر نوع المتغير «عدد صحيح» (أو «نعم "
+"/ لا»)، وإلا فقد يؤدي تقريب النتيجة إلى تجاوز قيودك."
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_run.py:0
 msgid "%(left)s result(s) not applied yet."
 msgstr "%(left)s نتيجة لم تُطبق بعد."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "%(limit)s: %(old)s → %(new)s%(unit)s"
+msgstr "%(limit)s: %(old)s ← %(new)s%(unit)s"
 
 #. module: operations_research
 #. odoo-python
@@ -159,15 +175,15 @@ msgstr "%(name)s - سيناريو %(number)s"
 
 #. module: operations_research
 #. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "%(path)s must end on a number field."
-msgstr "%(path)s يجب أن ينتهي بحقل رقمي."
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "%(name)s mixes units: %(units)s. They will be added as plain numbers."
+msgstr "%(name)s تخلط وحدات مختلفة: %(units)s. ستُجمع كأرقام مجرّدة."
 
 #. module: operations_research
 #. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "%(path)s: only single links (many2one) can be followed."
-msgstr "%(path)s: يمكن تتبّع الروابط الفردية (many2one) فقط."
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "%(name)s: %(empty)s of %(total)s record(s) are empty or 0."
+msgstr "%(name)s: %(empty)s من %(total)s سجل فارغة أو صفر."
 
 #. module: operations_research
 #. odoo-python
@@ -180,6 +196,28 @@ msgstr "%(task)s: المهمة السابقة %(pred)s خارج المسألة �
 #: code:addons/operations_research/models/or_problem_routing.py:0
 msgid "%(vehicle)s: %(stops)s stop(s), %(km)s km"
 msgstr "%(vehicle)s: %(stops)s محطة، %(km)s كم"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"%(what)s adds up %(label)s in different units: %(units)s. Odoo adds the "
+"numbers as they are, so 1 %(first)s counts the same as 1 %(second)s. Filter "
+"the records to one unit, or use a field that is already converted."
+msgstr ""
+"%(what)s يجمع %(label)s بوحدات مختلفة: %(units)s. يجمع أودو الأرقام كما هي، "
+"فيُحسب 1 %(first)s مثل 1 %(second)s تمامًا. صفِّ السجلات لتكون بوحدة واحدة، "
+"أو استخدم حقلًا محوَّلًا مسبقًا."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"%(what)s: each record uses %(label)s in %(value)s, but the limit is written "
+"in %(limit)s. Write the limit in %(value)s too."
+msgstr ""
+"%(what)s: كل سجل يستهلك %(label)s بوحدة %(value)s، لكن الحد مكتوب بوحدة "
+"%(limit)s. اكتب الحد بوحدة %(value)s أيضًا."
 
 #. module: operations_research
 #. odoo-python
@@ -198,6 +236,12 @@ msgstr "تم تخطي %s سجل/سجلات محذوفة."
 #: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "%s does two jobs at once"
 msgstr "%s يعمل على عملين في نفس الوقت"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "%s holds whole numbers, so the plan was solved in whole numbers."
+msgstr "الحقل %s يحتوي على أعداد صحيحة، لذلك حُلّت الخطة بأعداد صحيحة."
 
 #. module: operations_research
 #. odoo-python
@@ -451,6 +495,24 @@ msgid "A Yes/No decision field requires the variable type 'Yes / No (0-1)'."
 msgstr "حقل القرار من نوع نعم/لا يتطلب نوع المتغير «نعم / لا (0-1)»."
 
 #. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__coef_preview
+msgid "A few real records and the value this constraint reads on each."
+msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها هذا القيد من كل منها."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__constraints_preview
+msgid "A few real records with the value each constraint reads."
+msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها كل قيد."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__objective_preview
+msgid ""
+"A few real records with today's decision value and the goal value Odoo will "
+"use."
+msgstr ""
+"بعض السجلات الحقيقية مع قيمة القرار الحالية وقيمة الهدف التي سيستخدمها أودو."
+
+#. module: operations_research
 #. odoo-javascript
 #: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
 msgid ""
@@ -619,6 +681,12 @@ msgid "After solving, the Map button draws the routes."
 msgstr "بعد الحل، يرسم زر «الخريطة» المسارات."
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "All %s record(s) have a value."
+msgstr "كل السجلات (%s) لها قيمة."
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__route_allow_drop
 msgid "Allow Skipping Stops"
 msgstr "السماح بتخطي المحطات"
@@ -703,11 +771,13 @@ msgstr "التطبيق التلقائي (للمديرين)"
 #. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__schedule_auto_apply
 msgid ""
-"Apply results automatically when the solver proves optimality and no record "
+"Apply results automatically when the plan is proven best (or within the "
+"accepted gap; delivery routes: as soon as a plan is found) and no record "
 "changed since solving. The 'Run As' user must be an Optimization Manager."
 msgstr ""
-"تطبيق النتائج تلقائياً عندما يُثبت المحلِّل الأمثلية ولم يتغير أي سجل منذ "
-"الحل. يجب أن يكون مستخدم «التشغيل باسم» مدير تحسين."
+"تطبيق النتائج تلقائياً عندما تثبت أفضلية الخطة (أو تكون ضمن الفجوة المقبولة؛"
+" مسارات التوصيل: بمجرد إيجاد خطة) ولم يتغير أي سجل منذ الحل. يجب أن يكون "
+"مستخدم «التشغيل باسم» مدير تحسين."
 
 #. module: operations_research
 #. odoo-python
@@ -888,16 +958,25 @@ msgid "Benefit Summary"
 msgstr "ملخص الفائدة"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__assign_goal
+msgid "Best Assignment Means"
+msgstr "الأفضل في التعيين يعني"
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run__best_bound
 msgid "Best Bound"
 msgstr "أفضل حد"
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__assign_goal
 #: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__goal_sense
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__sched_goal
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
 msgid "Best Means"
 msgstr "الأفضل يعني"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__sched_goal
+msgid "Best Schedule Means"
+msgstr "الأفضل في الجدولة يعني"
 
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run_kpi__better
@@ -952,10 +1031,12 @@ msgstr "السياق التجاري، الافتراضات، المسؤول..."
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form
-msgid "CPU threads used by integer solvers. Keep low on shared servers."
+msgid ""
+"CPU threads per solve. Scheduling finds much better plans with 4 or more; "
+"keep it below the number of CPU cores, as several solves can run at once."
 msgstr ""
-"عدد أنوية المعالج التي تستخدمها محلِّلات الأعداد الصحيحة. اجعلها منخفضة على "
-"الخوادم المشتركة."
+"عدد خيوط المعالج لكل حل. تجد الجدولة خططاً أفضل بكثير مع 4 خيوط أو أكثر؛ "
+"أبقِه أقل من عدد أنوية المعالج، لأن عدة عمليات حل قد تعمل في الوقت نفسه."
 
 #. module: operations_research
 #: model:or.template,app_name:operations_research.tpl_leads_teams
@@ -1281,6 +1362,11 @@ msgid "Close"
 msgstr "إغلاق"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_constraint__coef_preview
+msgid "Coef Preview"
+msgstr "معاينة الوزن"
+
+#. module: operations_research
 #: model:or.template,name:operations_research.tpl_pickups
 msgid "Collect from suppliers with one truck"
 msgstr "جمع البضائع من الموردين بشاحنة واحدة"
@@ -1334,7 +1420,7 @@ msgstr "الإعدادات"
 #. module: operations_research
 #: model:ir.model,name:operations_research.model_res_config_settings
 msgid "Config Settings"
-msgstr "إعدادات التهيئة"
+msgstr "تهيئة الإعدادات"
 
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run__config_signature
@@ -1407,6 +1493,11 @@ msgid "Constraints"
 msgstr "القيود"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__constraints_preview
+msgid "Constraints Preview"
+msgstr "معاينة القيود"
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__route_partner_field_id
 msgid "Contact Field"
 msgstr "حقل جهة الاتصال"
@@ -1456,8 +1547,19 @@ msgstr "تكلفة كل خيار"
 
 #. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__assign_unassigned_penalty
-msgid "Cost of leaving a record unassigned (when minimizing)."
-msgstr "تكلفة ترك سجل دون تعيين (عند التقليل)."
+msgid ""
+"Cost of leaving a record unassigned (when minimizing). 0 = automatic: higher"
+" than any assignment, so records are left out only when no resource can take"
+" them."
+msgstr ""
+"تكلفة ترك سجل دون تعيين (عند التقليل). 0 = تلقائي: أعلى من أي تعيين، فلا "
+"تُترك السجلات إلا إذا لم يستطع أي مورد أخذها."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "Costs were rounded to 6 decimals for the solver."
+msgstr "قُرّبت التكاليف إلى 6 منازل عشرية لأجل المحلّل."
 
 #. module: operations_research
 #: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__coef_mode__one
@@ -1622,6 +1724,11 @@ msgstr "المواعيد النهائية"
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "Decide"
 msgstr "القرار"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__decide_preview
+msgid "Decide Preview"
+msgstr "معاينة القرار"
 
 #. module: operations_research
 #. odoo-javascript
@@ -1969,6 +2076,12 @@ msgid "Error Message"
 msgstr "رسالة الخطأ"
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "Even the best plan misses these deadlines: %s"
+msgstr "حتى أفضل خطة لا تلتزم بهذه المواعيد النهائية: %s"
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__schedule_interval_number
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_view_form
 msgid "Every"
@@ -1994,8 +2107,12 @@ msgstr "كلما ضغط أحد «حل» يُحفظ تشغيل هنا مع نتي
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
-msgid "Example: Budget · Unit Price · at most · 30,000"
-msgstr "مثال: الميزانية · سعر الوحدة · على الأكثر · 30,000"
+msgid ""
+"Example: Budget · Unit Price · at most · 30,000 · SAR. Write the unit: Check"
+" Setup warns if the records use another one."
+msgstr ""
+"مثال: الميزانية · سعر الوحدة · على الأكثر · 30,000 · ريال. اكتب الوحدة: "
+"سينبّهك فحص الإعداد إن كانت السجلات تستخدم وحدة أخرى."
 
 #. module: operations_research
 #: model_terms:ir.actions.act_window,help:operations_research.or_problem_action
@@ -2263,6 +2380,11 @@ msgid "Goal"
 msgstr "الهدف"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__goal_preview
+msgid "Goal Preview"
+msgstr "معاينة الهدف"
+
+#. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
 msgid "Goal value"
@@ -2273,6 +2395,12 @@ msgstr "قيمة الهدف"
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "Goal: %(sense)s %(value)s."
 msgstr "الهدف: %(sense)s %(value)s."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Goal: %s"
+msgstr "الهدف: %s"
 
 #. module: operations_research
 #. odoo-python
@@ -2775,6 +2903,18 @@ msgstr "اتركه فارغًا لعدّ 1 لكل وحدة."
 #. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"Leaving a record unassigned costs %(penalty)s, less than some assignments "
+"(up to %(cost)s): records may be left out on purpose. Set the Unassigned "
+"Penalty to 0 (automatic) to assign as many records as possible."
+msgstr ""
+"ترك سجل دون تعيين يكلّف %(penalty)s، أي أقل من بعض التعيينات (حتى %(cost)s):"
+" قد تُترك سجلات عمداً. اضبط غرامة عدم التعيين على 0 (تلقائي) لتعيين أكبر عدد"
+" ممكن من السجلات."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
 msgid "Left unassigned: %s"
 msgstr "بقي دون تعيين: %s"
 
@@ -2814,6 +2954,12 @@ msgstr "تم تخطي الحد %(name)s: %(error)s"
 #. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_setup_check.py:0
+msgid "Limit %s"
+msgstr "الحد %s"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
 msgid "Limit %s applies to no record."
 msgstr "الحد %s لا ينطبق على أي سجل."
 
@@ -2840,6 +2986,11 @@ msgstr "نوع الحد"
 #: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form
 msgid "Limits"
 msgstr "الحدود"
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__limits_preview
+msgid "Limits Preview"
+msgstr "معاينة الحدود"
 
 #. module: operations_research
 #. odoo-python
@@ -2952,6 +3103,15 @@ msgid "Maintenance"
 msgstr "الصيانة"
 
 #. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__route_balance
+msgid ""
+"Make the longest route as short as possible first (each km of the longest "
+"route counts 100 times a km of the total), then the shortest total."
+msgstr ""
+"اجعل أطول مسار أقصر ما يمكن أولاً (كل كيلومتر في أطول مسار يُحسب 100 ضعف "
+"كيلومتر من الإجمالي)، ثم أقصر إجمالي."
+
+#. module: operations_research
 #: model:res.groups,name:operations_research.group_or_manager
 msgid "Manager"
 msgstr "مدير"
@@ -3047,6 +3207,12 @@ msgstr "لا يمكن أن تكون أقصى مسافة سالبة."
 #: model:ir.model.fields,help:operations_research.field_or_routing_vehicle__capacity
 msgid "Maximum total demand. 0 = unlimited."
 msgstr "أقصى إجمالي للطلب. 0 = بلا حد."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_builder.py:0
+msgid "Maximum: "
+msgstr "الحد الأقصى: "
 
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run_kpi__name
@@ -3286,6 +3452,12 @@ msgstr "التالي: اضغط فحص الإعداد ثم حل."
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "No"
+msgstr "لا"
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
 msgid "No %(model)s record matches the problem filter."
 msgstr "لا يوجد سجل %(model)s يطابق عامل تصفية المسألة."
@@ -3339,6 +3511,12 @@ msgstr "بلا حد أقصى"
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "No record matches 'Vehicles Are': change that filter."
 msgstr "لا يوجد سجل يطابق \"المركبات هي\": غيّر هذا الفلتر."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "No record matches the filter yet, so there is nothing to preview."
+msgstr "لا يطابق أي سجل عامل التصفية بعد، فلا يوجد ما يُعرض."
 
 #. module: operations_research
 #. odoo-python
@@ -3400,6 +3578,12 @@ msgstr "لا توجد قوالب بعد"
 #: model_terms:ir.ui.view,arch_db:operations_research.or_run_line_view_search
 msgid "Not Applied"
 msgstr "غير مطبق"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_run.py:0
+msgid "Not applied automatically: %s"
+msgstr "لم يُطبَّق تلقائياً: %s"
 
 #. module: operations_research
 #. odoo-python
@@ -3513,6 +3697,11 @@ msgid "Objective Coefficient"
 msgstr "معامل الهدف"
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_preview
+msgid "Objective Preview"
+msgstr "معاينة الهدف"
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_path
 msgid "Objective Value"
 msgstr "قيمة الهدف"
@@ -3590,6 +3779,14 @@ msgid ""
 msgstr ""
 "صف لكل آلة. البنفسجي = أوقات جديدة، الرمادي = دون تغيير، الأحمر = متأخر. "
 "اضغط شريطاً لفتح المهمة."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"One way to make the plan possible, changing the limits as little as "
+"possible: %s"
+msgstr "إحدى طرق جعل الخطة ممكنة بأقل تغيير في القيود: %s"
 
 #. module: operations_research
 #. odoo-python
@@ -3845,6 +4042,12 @@ msgid "Pause"
 msgstr "إيقاف مؤقت"
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Pick a number"
+msgstr "اختر حقلًا رقميًا"
+
+#. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
 msgid "Pick by what Odoo will write on each record."
 msgstr "اختر حسب ما سيكتبه أودو في كل سجل."
@@ -3952,11 +4155,6 @@ msgstr "مملوء مسبقًا من حقولك. غيّره فقط إن كان �
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__sched_predecessor_field_id
 msgid "Predecessors Field"
 msgstr "حقل المهام السابقة"
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem__route_balance
-msgid "Prefer routes of similar length over the shortest total."
-msgstr "تفضيل مسارات متقاربة الطول على أقصر إجمالي."
 
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__sched_weight_field_id
@@ -4550,6 +4748,17 @@ msgid "Scheduled"
 msgstr "مجدول"
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"Scheduled runs now use the access rights of %(user)s, who changed the "
+"problem (they used the rights of %(previous)s). An Optimization Manager can "
+"choose another user again."
+msgstr ""
+"أصبحت التشغيلات المجدولة تستخدم صلاحيات %(user)s الذي عدّل المسألة (كانت "
+"تستخدم صلاحيات %(previous)s). يمكن لمدير التحسين اختيار مستخدم آخر من جديد."
+
+#. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__schedule_user_id
 msgid ""
 "Scheduled runs read data with this user's access rights. Only an "
@@ -5028,6 +5237,12 @@ msgstr "يحتفظ سجل المحادثة على اليمين بمن حلّ و�
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The cost"
+msgstr "التكلفة"
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
 msgid ""
 "The current plan breaks %(count)s limit(s) (%(names)s); the proposal "
@@ -5066,6 +5281,18 @@ msgid "The depot %s has no latitude/longitude."
 msgstr "المستودع %s ليس له خط عرض/خط طول."
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "The field %(field)s does not exist on %(model)s."
+msgstr "الحقل %(field)s غير موجود في %(model)s."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The goal"
+msgstr "الهدف"
+
+#. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
 msgid "The goal is built in: <strong>the fewest kilometres</strong>."
 msgstr "الهدف مدمج: <strong>أقل كيلومترات</strong>."
@@ -5079,6 +5306,12 @@ msgstr "سجل كل الإجابات: متى، ومن، وهل طُبّقت."
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The load"
+msgstr "الحمل"
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_problem_routing.py:0
 msgid ""
 "The load cannot be negative for: %s. Pickups and deliveries on the same "
@@ -5086,6 +5319,12 @@ msgid ""
 msgstr ""
 "لا يمكن أن تكون الحمولة سالبة لـ: %s. الاستلام والتوصيل في نفس المسار غير "
 "مدعوم؛ خطط لهما كمشكلتين منفصلتين."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid "The load of each stop"
+msgstr "حمولة كل نقطة توقف"
 
 #. module: operations_research
 #. odoo-javascript
@@ -5097,6 +5336,16 @@ msgstr "الخريطة"
 #: model:ir.model.constraint,message:operations_research.constraint_or_problem_num_workers_positive
 msgid "The number of solver threads must be positive."
 msgstr "يجب أن يكون عدد خيوط المحلِّل موجباً."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid ""
+"The plan was not proven best in the time limit. Scheduling searches much "
+"better with 4 or more Solver Threads."
+msgstr ""
+"لم يُثبت أن الخطة هي الأفضل ضمن المهلة الزمنية. تبحث الجدولة بشكل أفضل بكثير"
+" مع 4 خيوط حل أو أكثر."
 
 #. module: operations_research
 #. odoo-python
@@ -5181,6 +5430,20 @@ msgstr ""
 #: model:ir.model.constraint,message:operations_research.constraint_or_problem_time_limit_positive
 msgid "The time limit must be positive."
 msgstr "يجب أن تكون المهلة موجبة."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_builder_limit__rhs_unit
+msgid "The unit of the amount (hours, kg, SAR...)."
+msgstr "وحدة الكمية (ساعات، كجم، ريال...)."
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__rhs_unit
+msgid ""
+"The unit the limit is written in (hours, kg, SAR...). Check Setup warns when"
+" the records use another unit."
+msgstr ""
+"الوحدة المكتوب بها الحد (ساعات، كجم، ريال...). ينبّهك فحص الإعداد إن كانت "
+"السجلات تستخدم وحدة أخرى."
 
 #. module: operations_research
 #. odoo-javascript
@@ -5311,9 +5574,15 @@ msgstr "بانتظار التطبيق"
 
 #. module: operations_research
 #. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "Too many constraints to analyse infeasibility automatically."
-msgstr "عدد القيود كبير جداً لتحليل عدم الإمكانية تلقائياً."
+#: code:addons/operations_research/models/or_problem_builder.py:0
+msgid "Today: "
+msgstr "الحالي: "
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Today: %s"
+msgstr "الحالي: %s"
 
 #. module: operations_research
 #. odoo-javascript
@@ -5421,12 +5690,6 @@ msgstr "خطأ غير متوقع: %s"
 #: model:ir.model.fields,field_description:operations_research.field_or_run_kpi__unit
 msgid "Unit"
 msgstr "الوحدة"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "Unknown field %(field)s in %(path)s."
-msgstr "حقل غير معروف %(field)s في %(path)s."
 
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run_constraint__usage_percent
@@ -5608,6 +5871,12 @@ msgstr "مرحباً بك في بحوث العمليات"
 #: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
 msgid "Welcome: find your way"
 msgstr "مرحباً: تعرّف على التطبيق"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "What Odoo reads (first %(rows)s of %(total)s records)"
+msgstr "ما يقرؤه أودو (أول %(rows)s من %(total)s سجل)"
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
@@ -5863,6 +6132,12 @@ msgid "Write the Vehicle Into"
 msgstr "اكتب المركبة في"
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "Yes"
+msgstr "نعم"
+
+#. module: operations_research
 #: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__binary
 msgid "Yes / No (0-1)"
 msgstr "نعم / لا (0-1)"
@@ -5963,6 +6238,12 @@ msgid "e.g. Work Order, Lead, Transfer, Purchase Order Line"
 msgstr "مثال: أمر عمل، عميل محتمل، تحويل، سطر أمر شراء"
 
 #. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_constraint_view_form
+msgid "e.g. hours, kg, SAR"
+msgstr "مثل: ساعات، كجم، ريال"
+
+#. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "each carries at most %s"
@@ -5985,6 +6266,12 @@ msgstr "كل منها يأخذ سجلًا واحدًا على الأكثر"
 #: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "earliest start"
 msgstr "أقرب بداية"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "empty"
+msgstr "فارغ"
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
@@ -6012,6 +6299,13 @@ msgstr "س"
 #: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "hard deadline"
 msgstr "الموعد النهائي الإلزامي"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "hours"
+msgstr "ساعات"
 
 #. module: operations_research
 #. odoo-python
@@ -6049,6 +6343,12 @@ msgstr "الحدود"
 #: code:addons/operations_research/models/or_problem.py:0
 msgid "minimum/maximum of %s record(s)"
 msgstr "الحد الأدنى/الأقصى لـ %s سجل"
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid "minutes"
+msgstr "دقائق"
 
 #. module: operations_research
 #. odoo-python
@@ -6108,244 +6408,31 @@ msgstr "تشغيلات"
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"the plan was not proven to be the best in the time limit (gap %(gap)s%%, "
+"accepted gap %(accepted)s%%). Raise the time limit or the accepted gap."
+msgstr ""
+"لم يُثبت أن الخطة هي الأفضل ضمن المهلة الزمنية (الفجوة %(gap)s%%، الفجوة "
+"المقبولة %(accepted)s%%). ارفع المهلة الزمنية أو الفجوة المقبولة."
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "the solver found no plan to apply (%s)."
+msgstr "لم يجد المحلّل خطة لتطبيقها (%s)."
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "whole units only"
 msgstr "وحدات كاملة فقط"
 
 #. module: operations_research
-#: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__<=
-msgid "≤ At most"
-msgstr "≤ على الأكثر"
-
-#. module: operations_research
-#: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__>=
-msgid "≥ At least"
-msgstr "≥ على الأقل"
-
-#. module: operations_research
 #. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "%(name)s mixes units: %(units)s. They will be added as plain numbers."
-msgstr "%(name)s تخلط وحدات مختلفة: %(units)s. ستُجمع كأرقام مجرّدة."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "%(name)s: %(empty)s of %(total)s record(s) are empty or 0."
-msgstr "%(name)s: %(empty)s من %(total)s سجل فارغة أو صفر."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid ""
-"%(what)s adds up %(label)s in different units: %(units)s. Odoo adds the "
-"numbers as they are, so 1 %(first)s counts the same as 1 %(second)s. Filter "
-"the records to one unit, or use a field that is already converted."
-msgstr ""
-"%(what)s يجمع %(label)s بوحدات مختلفة: %(units)s. يجمع أودو الأرقام كما هي، "
-"فيُحسب 1 %(first)s مثل 1 %(second)s تمامًا. صفِّ السجلات لتكون بوحدة واحدة، "
-"أو استخدم حقلًا محوَّلًا مسبقًا."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid ""
-"%(what)s: each record uses %(label)s in %(value)s, but the limit is written "
-"in %(limit)s. Write the limit in %(value)s too."
-msgstr ""
-"%(what)s: كل سجل يستهلك %(label)s بوحدة %(value)s، لكن الحد مكتوب بوحدة "
-"%(limit)s. اكتب الحد بوحدة %(value)s أيضًا."
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__coef_preview
-msgid "A few real records and the value this constraint reads on each."
-msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها هذا القيد من كل منها."
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem__constraints_preview
-msgid "A few real records with the value each constraint reads."
-msgstr "بعض السجلات الحقيقية والقيمة التي يقرؤها كل قيد."
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem__objective_preview
-msgid ""
-"A few real records with today's decision value and the goal value Odoo will "
-"use."
-msgstr ""
-"بعض السجلات الحقيقية مع قيمة القرار الحالية وقيمة الهدف التي سيستخدمها أودو."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "All %s record(s) have a value."
-msgstr "كل السجلات (%s) لها قيمة."
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_constraint__coef_preview
-msgid "Coef Preview"
-msgstr "معاينة الوزن"
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__constraints_preview
-msgid "Constraints Preview"
-msgstr "معاينة القيود"
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__decide_preview
-msgid "Decide Preview"
-msgstr "معاينة القرار"
-
-#. module: operations_research
-#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
-msgid ""
-"Example: Budget · Unit Price · at most · 30,000 · SAR. Write the unit: Check"
-" Setup warns if the records use another one."
-msgstr ""
-"مثال: الميزانية · سعر الوحدة · على الأكثر · 30,000 · ريال. اكتب الوحدة: "
-"سينبّهك فحص الإعداد إن كانت السجلات تستخدم وحدة أخرى."
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__goal_preview
-msgid "Goal Preview"
-msgstr "معاينة الهدف"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "Goal: %s"
-msgstr "الهدف: %s"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_setup_check.py:0
-msgid "Limit %s"
-msgstr "الحد %s"
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__limits_preview
-msgid "Limits Preview"
-msgstr "معاينة الحدود"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_problem_builder.py:0
-msgid "Maximum: "
-msgstr "الحد الأقصى: "
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "No"
-msgstr "لا"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "No record matches the filter yet, so there is nothing to preview."
-msgstr "لا يطابق أي سجل عامل التصفية بعد، فلا يوجد ما يُعرض."
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_preview
-msgid "Objective Preview"
-msgstr "معاينة الهدف"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "Pick a number"
-msgstr "اختر حقلًا رقميًا"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_setup_check.py:0
-msgid "The cost"
-msgstr "التكلفة"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "The field %(field)s does not exist on %(model)s."
-msgstr "الحقل %(field)s غير موجود في %(model)s."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_setup_check.py:0
-msgid "The goal"
-msgstr "الهدف"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_setup_check.py:0
-msgid "The load"
-msgstr "الحمل"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_setup_check.py:0
-msgid "The load of each stop"
-msgstr "حمولة كل نقطة توقف"
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem_builder_limit__rhs_unit
-msgid "The unit of the amount (hours, kg, SAR...)."
-msgstr "وحدة الكمية (ساعات، كجم، ريال...)."
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem_constraint__rhs_unit
-msgid ""
-"The unit the limit is written in (hours, kg, SAR...). Check Setup warns when"
-" the records use another unit."
-msgstr ""
-"الوحدة المكتوب بها الحد (ساعات، كجم، ريال...). ينبّهك فحص الإعداد إن كانت "
-"السجلات تستخدم وحدة أخرى."
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_problem_builder.py:0
-msgid "Today: "
-msgstr "الحالي: "
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "Today: %s"
-msgstr "الحالي: %s"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "What Odoo reads (first %(rows)s of %(total)s records)"
-msgstr "ما يقرؤه أودو (أول %(rows)s من %(total)s سجل)"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "Yes"
-msgstr "نعم"
-
-#. module: operations_research
-#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
-#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_constraint_view_form
-msgid "e.g. hours, kg, SAR"
-msgstr "مثل: ساعات، كجم، ريال"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "empty"
-msgstr "فارغ"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "hours"
-msgstr "ساعات"
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_field_insight.py:0
-msgid "minutes"
-msgstr "دقائق"
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "working hours"
+msgstr "ساعات عمل"
 
 #. module: operations_research
 #. odoo-python
@@ -6386,3 +6473,13 @@ msgid ""
 msgstr ""
 "«%(label)s» رابط إلى سجل آخر وليس رقمًا. اختر حقلًا رقميًا مثل السعر أو "
 "الكمية أو الساعات."
+
+#. module: operations_research
+#: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__<=
+msgid "≤ At most"
+msgstr "≤ على الأكثر"
+
+#. module: operations_research
+#: model:ir.model.fields.selection,name:operations_research.selection__or_problem_constraint__operator__>=
+msgid "≥ At least"
+msgstr "≥ على الأقل"

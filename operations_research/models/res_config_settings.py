@@ -1,4 +1,11 @@
+import os
+
 from odoo import fields, models
+
+
+def default_solver_threads():
+    """Scheduling (CP-SAT) needs several threads to search well; 4 is a fair share of a server."""
+    return max(1, min(4, os.cpu_count() or 1))
 
 
 class ResConfigSettings(models.TransientModel):
@@ -6,7 +13,7 @@ class ResConfigSettings(models.TransientModel):
 
     or_time_limit = fields.Integer(string='Default Time Limit (s)', default=30,
                                    config_parameter='operations_research.time_limit')
-    or_num_workers = fields.Integer(string='Default Solver Threads', default=1,
+    or_num_workers = fields.Integer(string='Default Solver Threads', default=lambda self: default_solver_threads(),
                                     config_parameter='operations_research.num_workers')
     or_max_variables = fields.Integer(string='Maximum Variables', default=200000,
                                       config_parameter='operations_research.max_variables')
