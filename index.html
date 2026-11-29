@@ -330,7 +330,8 @@ button.pri{box-shadow:0 1px 2px #1d142626}
 .o_tour_dot{position:absolute;z-index:45;width:18px;height:18px;border-radius:50%;background:#71639e;pointer-events:none;box-shadow:0 0 0 0 #71639e99;animation:o_pulse 1.6s infinite}
 @keyframes o_pulse{0%{box-shadow:0 0 0 0 #71639e88}100%{box-shadow:0 0 0 14px #71639e00}}
 .o_tour{position:absolute;z-index:46;width:min(320px,calc(100% - 20px));background:var(--o-card);color:var(--o-ink);border:1px solid #71639e;border-radius:6px;box-shadow:0 8px 28px #0004;padding:12px 14px;font-size:14px}
-.o_tour b{display:block;margin-bottom:4px}
+.o_tour b{display:block;margin-bottom:4px;font-size:15px}
+.o_tour_name{display:block;font-size:12px;color:var(--o-muted);margin-bottom:2px}
 .o_tour .o_tour_foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
 .o_tour small{color:var(--o-muted)}
 .o_settings .o_setblock{background:var(--o-card);border:1px solid var(--o-border);border-radius:4px;margin-bottom:16px}
@@ -1438,6 +1439,22 @@ const toRawDeep = x => JSON.parse(JSON.stringify(x));
 function makeTours(ow, act) {
   const P = act.P, R = act.R;
   const onProblem = id => () => ow.view === 'problem' && ow.pid === id;
+  const onRun = () => ow.view === 'run' && !ow.dlg;
+  /** Check, solve, read the answer, apply and undo: the same path for every kind of question. */
+  const review = (pid, {results, extra = [], picture = [], done}) => [
+    {t: '[data-t=check]', h: L2('Check Setup', 'فحص الإعداد'), x: L2('Always press Check Setup first: Odoo reads your records and lists what is missing, in plain words.', 'اضغط «فحص الإعداد» دائمًا أولًا: يقرأ أودو سجلاتك ويعرض ما ينقص بكلمات بسيطة.'), until: () => ow.dlg === 'check' || onRun()},
+    {t: '[data-t=dlgsolve]', h: L2('Solve', 'حل'), x: L2('Ready. Press Solve. Solving never changes your records.', 'جاهز. اضغط «حل». الحل لا يغيّر سجلاتك أبدًا.'), until: onRun},
+    {t: '[data-t=banner]', h: L2('What you gain', 'ماذا تكسب'), x: L2('Your current plan next to the proposal, measured the same way. If today\'s plan breaks a limit, Odoo says so.', 'خطتك الحالية بجانب المقترح، بالمقياس نفسه. وإذا كانت خطة اليوم تخالف حدًّا، يذكر أودو ذلك.')},
+    {t: '[data-t=r-status]', h: L2('The answer: is it the best?', 'الإجابة: هل هي الأفضل؟'), x: L2('Optimal = the best possible plan. Feasible = a good plan, not proven best. Infeasible = the limits cannot all be met.', 'أمثل = أفضل خطة ممكنة. ممكن = خطة جيدة لم يثبت أنها الأفضل. غير ممكن = لا يمكن الوفاء بكل الحدود.')},
+    {t: '[data-t=rtab1]', h: L2('What changes, record by record', 'ما الذي يتغير، سجلًا بسجل'), x: L2('Open Results.', 'افتح «النتائج».'), until: () => ow.view === 'run' && ow.rtab === 1},
+    {t: '[data-t=r-results]', h: L2('What changes, record by record', 'ما الذي يتغير، سجلًا بسجل'), x: results},
+    ...extra,
+    {t: '[data-t=choose]', h: L2('Apply only some lines', 'طبّق بعض الأسطر فقط'), x: L2('Choose What to Apply lets you keep only the lines you agree with.', '«اختر ما سيتم تطبيقه» يتيح لك الإبقاء على الأسطر التي توافق عليها فقط.'), until: () => ow.choose || (R(ow.rid)?.applied || 0) > 0},
+    {t: '[data-t=applysel]', h: L2('Apply only some lines', 'طبّق بعض الأسطر فقط'), x: L2('Tick one or more lines, then press Apply Selected.', 'حدد سطرًا أو أكثر ثم اضغط «تطبيق المحدد».'), until: () => (R(ow.rid)?.applied || 0) > 0, auto: () => { ow.pick[0] = true; act.apply([0]); }},
+    {t: '[data-t=apply]', h: L2('Apply the rest', 'طبّق الباقي'), x: L2('Apply writes every line (Managers only). If someone changed a record after solving, Odoo warns you instead of overwriting.', '«تطبيق» يكتب كل الأسطر (للمديرين فقط). وإذا غيّر أحد سجلًا بعد الحل، ينبّهك أودو بدل الكتابة فوقه.'), until: () => R(ow.rid)?.state === 'applied'},
+    {t: '[data-t=undo]', h: L2('Undo at any time', 'تراجع في أي وقت'), x: L2('Press Undo Apply: every old value comes back. The chatter keeps who solved, who applied and when.', 'اضغط «تراجع عن التطبيق»: تعود كل القيم القديمة. وتحفظ المحادثة من حلّ ومن طبّق ومتى.'), until: () => R(ow.rid)?.state === 'done'},
+    ...picture,
+    ...(done ? [{t: '[data-t=statusbar]', h: L2('Done', 'تم'), x: done}] : [])];
   return [
     {title: L2('Welcome: find your way around', 'مرحبًا: تعرّف على التطبيق'), desc: L2('The menus, where problems and runs live, and the dashboard.', 'القوائم، وأين تجد المسائل والتشغيلات، ولوحة المعلومات.'), start: () => act.go('dashboard'), steps: [
       {t: '.o_brand', x: L2('This is the Operations Research app. Everything lives in this top menu, exactly as in Odoo.', 'هذا تطبيق بحوث العمليات. كل شيء في هذه القائمة العلوية كما في أودو.')},
@@ -1447,40 +1464,61 @@ function makeTours(ow, act) {
       {t: '[data-t=menu-templates]', x: L2('Templates start a problem in one click on a standard app.', 'القوالب تبدأ مسألة بنقرة واحدة على تطبيق قياسي.'), until: () => ow.view === 'templates'},
       {t: '[data-t=menu-runs]', x: L2('Runs: every solve is kept here, with its status and results.', 'التشغيلات: كل عملية حل تُحفظ هنا مع حالتها ونتائجها.'), until: () => ow.view === 'runs'},
       {t: '[data-t=menu-tutorials]', x: L2('Come back to Tutorials any time to take another tour.', 'عد إلى «الدروس التعليمية» في أي وقت لجولة أخرى.'), until: () => ow.view === 'tutorials'}]},
-    {title: L2('Build a "How much?" problem', 'ابنِ مسألة «كم؟»'), desc: L2('Production mix with limits: check, solve, read bottlenecks and shadow prices, apply.', 'مزيج إنتاج بحدود: افحص، حل، اقرأ عنق الزجاجة وسعر الظل، ثم طبّق.'), start: () => { P(1).cons[3].on = false; act.go('problems'); }, steps: [
-      {t: '[data-t=prob1]', x: L2('Open "Workshop production mix": two manufacturing orders, tables and chairs.', 'افتح «مزيج إنتاج الورشة»: أمرا تصنيع، طاولات وكراسي.'), until: onProblem(1)},
-      {t: '[data-t=ptab0]', x: L2('Decision & Goal: Odoo decides the Quantity To Produce and maximises profit (300 SAR per table, 200 per chair).', 'القرار والهدف: يقرر أودو الكمية المطلوب إنتاجها ويعظّم الربح (300 ريال للطاولة و200 للكرسي).')},
-      {t: '[data-t=ptab1]', x: L2('Open the Constraints tab.', 'افتح تبويب القيود.'), until: () => ow.view === 'problem' && ow.tab === 1},
-      {t: '[data-t=lim2]', x: L2('Each line is a limit: Σ weight × quantity ≤ limit. Painting allows 45 hours. You can change any limit here.', 'كل سطر حدّ: مجموع الوزن × الكمية ≤ الحد. الدهان يسمح بـ 45 ساعة. يمكنك تغيير أي حد هنا.')},
-      {t: '[data-t=check]', x: L2('Press Check Setup: Odoo reads your records and lists what is missing, before solving.', 'اضغط «فحص الإعداد»: يقرأ أودو سجلاتك ويعرض النقص قبل الحل.'), until: () => ow.dlg === 'check'},
-      {t: '[data-t=dlgsolve]', x: L2('Everything is ready. Press Solve.', 'كل شيء جاهز. اضغط «حل».'), until: () => ow.view === 'run'},
-      {t: '[data-t=banner]', x: L2('The benefit: same measure for your current plan and the proposal.', 'الفائدة: المقياس نفسه لخطتك الحالية وللمقترح.')},
-      {t: '[data-t=rtab2]', x: L2('Open Constraints to see which limits hold you back.', 'افتح «القيود» لترى الحدود التي تقيّدك.'), until: () => ow.view === 'run' && ow.rtab === 2},
-      {t: '.o_list tr.bind', x: L2('Wood and Painting are bottlenecks (no slack). Shadow Price: one more paint hour adds 100 SAR.', 'الخشب والدهان عنق زجاجة (بلا فائض). سعر الظل: ساعة دهان إضافية تزيد 100 ريال.')},
-      {t: '[data-t=apply]', x: L2('Nothing changed in your records yet. Press Apply (Managers only).', 'لم يتغير شيء في سجلاتك بعد. اضغط «تطبيق» (للمديرين فقط).'), until: () => R(ow.rid)?.state === 'applied'},
-      {t: '[data-t=statusbar]', x: L2('Applied. Quantities are written on the manufacturing orders. Undo Apply puts the old values back.', 'طُبّق. كُتبت الكميات في أوامر التصنيع، و«تراجع عن التطبيق» يعيد القيم القديمة.')}]},
-    {title: L2('Who does what? (assignment)', 'من يفعل ماذا؟ (التعيين)'), desc: L2('Put each job on the cheapest machine that can do it, within capacity.', 'ضع كل عمل على أرخص ماكينة تستطيعه ضمن السعة.'), start: () => act.go('problems'), steps: [
-      {t: '[data-t=prob2]', x: L2('Open "Put jobs on machines".', 'افتح «توزيع الأعمال على الماكينات».'), until: onProblem(2)},
-      {t: '[data-t=ptab0]', x: L2('Assignment: the Work Center field receives the machine; skills must match (Forbid); each machine takes a number of jobs at once.', 'التعيين: يُكتب مركز العمل كمورد، ويجب تطابق المهارة (منع)، وكل ماكينة تأخذ عددًا محددًا من الأعمال.')},
-      {t: '[data-t=cap0]', x: L2('Saw 1 takes only 1 job. Today’s plan puts 2 on it.', 'منشار 1 يأخذ عملًا واحدًا فقط، والخطة الحالية تضع عليه عملين.')},
-      {t: '[data-t=solve]', x: L2('Press Solve.', 'اضغط «حل».'), until: () => ow.view === 'run'},
-      {t: '[data-t=banner]', x: L2('The current plan breaks a limit, so Odoo says so instead of comparing costs.', 'الخطة الحالية تخالف حدًّا، فيذكر أودو ذلك بدل مقارنة التكاليف.')},
-      {t: '[data-t=rtab1]', x: L2('Open Results: current machine next to the proposed one.', 'افتح «النتائج»: الماكينة الحالية بجانب المقترحة.'), until: () => ow.rtab === 1},
-      {t: '[data-t=choose]', x: L2('Choose What to Apply lets you tick only some lines.', '«اختر ما سيتم تطبيقه» يتيح لك تحديد بعض الأسطر فقط.'), until: () => ow.choose},
-      {t: '[data-t=applysel]', x: L2('Tick one or more lines, then press Apply Selected.', 'حدد سطرًا أو أكثر ثم اضغط «تطبيق المحدد».'), until: () => (R(ow.rid)?.applied || 0) > 0, auto: () => { ow.pick[0] = true; act.apply([0]); }}]},
-    {title: L2('When? (scheduling and Gantt)', 'متى؟ (الجدولة ومخطط جانت)'), desc: L2('Order jobs on machines, respect dependencies and deadlines.', 'رتّب الأعمال على الماكينات مع احترام الاعتماديات والمواعيد.'), start: () => act.go('problems'), steps: [
-      {t: '[data-t=prob3]', x: L2('Open "Plan the workshop".', 'افتح «جدولة الورشة».'), until: onProblem(3)},
-      {t: '[data-t=goal]', x: L2('Choose the goal: finish everything early, or be late as little as possible.', 'اختر الهدف: إنهاء كل شيء مبكرًا أو أقل تأخير ممكن.')},
-      {t: '[data-t=solve]', x: L2('Press Solve.', 'اضغط «حل».'), until: () => ow.view === 'run'},
-      {t: '[data-t=gantt]', x: L2('Open the Gantt.', 'افتح مخطط جانت.'), until: () => ow.view === 'gantt'},
-      {t: '[data-t=ganttview]', x: L2('One row per work center; painting waits for its cutting. Dashed lines are deadlines.', 'صف لكل مركز عمل؛ الدهان ينتظر القص الخاص به. الخطوط المتقطعة هي المواعيد النهائية.')}]},
-    {title: L2('Which route? (delivery routing)', 'أي مسار؟ (توجيه التوصيل)'), desc: L2('Two vans, seven deliveries, fewest kilometres, routes on a map.', 'سيارتان وسبعة توصيلات، أقل كيلومترات، والمسارات على خريطة.'), start: () => act.go('problems'), steps: [
-      {t: '[data-t=prob4]', x: L2('Open "Plan delivery routes".', 'افتح «تخطيط مسارات التوصيل».'), until: onProblem(4)},
-      {t: '[data-t=vcap0]', x: L2('Each van carries up to 4 stops. Try 3 and Check Setup warns you.', 'كل سيارة تحمل حتى 4 محطات. جرّب 3 وسيحذّرك فحص الإعداد.')},
-      {t: '[data-t=balance]', x: L2('Balance Routes makes the longest route as short as possible first.', '«موازنة المسارات» تجعل أطول مسار أقصر ما يمكن أولًا.')},
-      {t: '[data-t=solve]', x: L2('Press Solve.', 'اضغط «حل».'), until: () => ow.view === 'run'},
-      {t: '[data-t=map]', x: L2('Open the Map.', 'افتح الخريطة.'), until: () => ow.view === 'map'},
-      {t: '[data-t=mapview]', x: L2('Each van in its colour, stops numbered in visiting order. Apply writes the driver, order and arrival time.', 'كل سيارة بلونها والمحطات مرقمة بترتيب الزيارة. «تطبيق» يكتب السائق والترتيب ووقت الوصول.')}]},
+    {title: L2('How much? (quantities)', 'كم؟ (الكميات)'), desc: L2('The whole path on a production mix: records, decide, goal, limits, check, solve, gain, bottleneck, apply and undo.', 'المسار كاملًا على مزيج إنتاج: السجلات، القرار، الهدف، الحدود، الفحص، الحل، المكسب، عنق الزجاجة، التطبيق والتراجع.'), start: () => { P(1).cons[3].on = false; act.go('problems'); }, steps: [
+      {t: '[data-t=prob1]', h: L2('The question: how much?', 'السؤال: كم؟'), x: L2('How many tables and chairs should the workshop make to earn the most, without using more wood or paint hours than it has? Open "Workshop production mix".', 'كم طاولة وكرسيًا تصنع الورشة لتحقق أعلى ربح، دون استخدام خشب أو ساعات دهان أكثر مما لديها؟ افتح «مزيج إنتاج الورشة».'), until: onProblem(1)},
+      {t: '[data-t=f-type]', h: L2('Kind of question', 'نوع السؤال'), x: L2('"Linear / Integer Program" answers "How much?". Each kind of question has its own tour.', '«برنامج خطي / صحيح» يجيب عن «كم؟». لكل نوع سؤال جولته الخاصة.')},
+      {t: '[data-t=f-model]', h: L2('Which records', 'أي السجلات'), x: L2('Manufacturing orders: each one gets a number. The filter under it keeps only the orders to plan.', 'أوامر التصنيع: كل أمر يحصل على رقم. وعامل التصفية تحته يُبقي الأوامر المراد تخطيطها فقط.')},
+      {t: '[data-t=f-var]', h: L2('Decide: the field Odoo fills in', 'القرار: الحقل الذي يملؤه أودو'), x: L2('Quantity To Produce, on every order. Nothing is written until you apply.', 'الكمية المطلوب إنتاجها في كل أمر. لا يُكتب شيء حتى تطبّق.')},
+      {t: '[data-t=f-vtype]', h: L2('Whole or decimal', 'صحيح أم عشري'), x: L2('Integer = whole tables. Continuous = decimals (kilos, hours). Yes / No = pick or skip each record.', 'عدد صحيح = طاولات كاملة. مستمر = أرقام عشرية (كيلوغرامات، ساعات). نعم / لا = اختيار السجل أو تخطيه.')},
+      {t: '[data-t=f-obj]', h: L2('Goal: the value of one unit', 'الهدف: قيمة الوحدة الواحدة'), x: L2('Maximize profit: 300 SAR per table and 200 per chair, times the quantity, added over all orders.', 'تعظيم الربح: 300 ريال للطاولة و200 للكرسي، مضروبة في الكمية ومجموعة على كل الأوامر.')},
+      {t: '[data-t=ptab1]', h: L2('Limits', 'الحدود'), x: L2('Open the Constraints tab.', 'افتح تبويب القيود.'), until: () => ow.view === 'problem' && ow.tab === 1},
+      {t: '[data-t=lim2]', h: L2('Limits: what you cannot exceed', 'الحدود: ما لا يمكنك تجاوزه'), x: L2('One line per limit: wood, assembly, painting. Painting allows 45 hours. You can change any limit, or switch a line off to try without it.', 'سطر لكل حد: الخشب، التجميع، الدهان. الدهان يسمح بـ 45 ساعة. يمكنك تغيير أي حد أو إيقاف سطر لتجرّب بدونه.')},
+      ...review(1, {
+        results: L2('Each order: today\'s quantity, the proposed one, and the change.', 'كل أمر: كمية اليوم، والكمية المقترحة، والتغيير.'),
+        extra: [
+          {t: '[data-t=rtab2]', h: L2('The bottleneck', 'عنق الزجاجة'), x: L2('Open Constraints to see which limits hold you back.', 'افتح «القيود» لترى الحدود التي تقيّدك.'), until: () => ow.view === 'run' && ow.rtab === 2},
+          {t: '.o_list tr.bind', h: L2('The bottleneck', 'عنق الزجاجة'), x: L2('Wood and painting are fully used: they stop you making more. Shadow Price: one more paint hour adds 100 SAR of profit.', 'الخشب والدهان مستخدمان بالكامل: هما ما يمنعك من صنع المزيد. سعر الظل: ساعة دهان إضافية تزيد الربح 100 ريال.')}],
+        done: L2('That is the whole path for "How much?": records, decide, goal, limits, Check Setup, Solve, gain, bottleneck, apply, undo.', 'هذا هو المسار كاملًا لسؤال «كم؟»: السجلات، القرار، الهدف، الحدود، فحص الإعداد، الحل، المكسب، عنق الزجاجة، التطبيق، التراجع.')})]},
+    {title: L2('Who does what? (assignment)', 'من يفعل ماذا؟ (التعيين)'), desc: L2('The whole path on jobs and machines: who gets it, cost, skills, capacity, check, solve, compare, apply only some lines.', 'المسار كاملًا على الأعمال والماكينات: من يأخذه، التكلفة، المهارات، السعة، الفحص، الحل، المقارنة، تطبيق بعض الأسطر.'), start: () => act.go('problems'), steps: [
+      {t: '[data-t=prob2]', h: L2('The question: who does what?', 'السؤال: من يفعل ماذا؟'), x: L2('Put each job on the cheapest machine that can do it, without giving any machine more than it can take. Open "Put jobs on machines".', 'ضع كل عمل على أرخص ماكينة تستطيعه، دون أن تعطي أي ماكينة أكثر من طاقتها. افتح «توزيع الأعمال على الماكينات».'), until: onProblem(2)},
+      {t: '[data-t=f-model]', h: L2('Which records', 'أي السجلات'), x: L2('Work orders: each one gets exactly one machine.', 'أوامر العمل: كل أمر يحصل على ماكينة واحدة بالضبط.')},
+      {t: '[data-t=f-assign]', h: L2('Decide: who gets it', 'القرار: من يأخذه'), x: L2('The Work Center field receives the machine. The work centers are the resources Odoo chooses from.', 'حقل مركز العمل يستقبل الماكينة. ومراكز العمل هي الموارد التي يختار منها أودو.')},
+      {t: '[data-t=f-cost]', h: L2('Goal: the cost of each choice', 'الهدف: تكلفة كل اختيار'), x: L2('Minimize the total cost. Each job has a price on each machine: the table below.', 'تقليل التكلفة الإجمالية. لكل عمل سعر على كل ماكينة: الجدول بالأسفل.')},
+      {t: '[data-t=f-match]', h: L2('Limit: the right skill', 'حدّ: المهارة المناسبة'), x: L2('The job\'s skill must match the machine\'s. In the table, — means not allowed.', 'يجب أن تطابق مهارة العمل مهارة الماكينة. في الجدول، — تعني غير مسموح.')},
+      {t: '[data-t=cap0]', h: L2('Limit: capacity', 'حدّ: السعة'), x: L2('How many jobs each machine takes at once. Saw 1 takes only 1, but today\'s plan gives it 2.', 'كم عملًا تأخذ كل ماكينة في الوقت نفسه. منشار 1 يأخذ عملًا واحدًا فقط، لكن خطة اليوم تعطيه عملين.')},
+      {t: '[data-t=f-all]', h: L2('Must every job be assigned?', 'هل يجب تعيين كل عمل؟'), x: L2('If capacity may be short, switch it off: some jobs stay unassigned instead of "no plan possible".', 'إن كانت السعة قد لا تكفي، أوقفه: تبقى بعض الأعمال دون تعيين بدل «لا توجد خطة ممكنة».')},
+      ...review(2, {
+        results: L2('Each job: today\'s machine next to the proposed one, and its cost.', 'كل عمل: ماكينة اليوم بجانب المقترحة، وتكلفتها.'),
+        done: L2('That is the whole path for "Who does what?": records, who gets it, cost, skills, capacity, Check Setup, Solve, compare, apply, undo.', 'هذا هو المسار كاملًا لسؤال «من يفعل ماذا؟»: السجلات، من يأخذه، التكلفة، المهارات، السعة، فحص الإعداد، الحل، المقارنة، التطبيق، التراجع.')})]},
+    {title: L2('When? (scheduling and Gantt)', 'متى؟ (الجدولة ومخطط جانت)'), desc: L2('The whole path on a workshop week: duration, machines, order of work, deadlines, goal, check, solve, Gantt, apply.', 'المسار كاملًا على أسبوع ورشة: المدة، الماكينات، ترتيب العمل، المواعيد، الهدف، الفحص، الحل، جانت، التطبيق.'), start: () => act.go('problems'), steps: [
+      {t: '[data-t=prob3]', h: L2('The question: when?', 'السؤال: متى؟'), x: L2('Give every work order a start and an end: one job at a time per machine, painting after cutting, on time. Open "Plan the workshop".', 'أعطِ كل أمر عمل بداية ونهاية: عمل واحد في كل مرة لكل ماكينة، والدهان بعد القص، وفي الموعد. افتح «جدولة الورشة».'), until: onProblem(3)},
+      {t: '[data-t=f-model]', h: L2('Which records', 'أي السجلات'), x: L2('Work orders: each one gets a planned start and end.', 'أوامر العمل: كل أمر يحصل على بداية ونهاية مخططتين.')},
+      {t: '[data-t=f-dur]', h: L2('How long each job takes', 'كم يستغرق كل عمل'), x: L2('The Expected Duration field, in hours.', 'حقل المدة المتوقعة، بالساعات.')},
+      {t: '[data-t=f-res]', h: L2('Limit: one job at a time', 'حدّ: عمل واحد في كل مرة'), x: L2('The work center doing the job. Jobs on the same one never overlap.', 'مركز العمل الذي ينفّذ العمل. الأعمال على المركز نفسه لا تتداخل أبدًا.')},
+      {t: '[data-t=f-pred]', h: L2('Limit: the order of work', 'حدّ: ترتيب العمل'), x: L2('A job waits for the jobs that block it, e.g. painting waits for cutting.', 'العمل ينتظر الأعمال التي تحظره، مثل انتظار الدهان للقص.')},
+      {t: '[data-t=f-hard]', h: L2('Deadlines', 'المواعيد النهائية'), x: L2('Soft = try to be on time, late important jobs cost more. Hard = must be on time, otherwise there is no plan.', 'مرن = حاول الالتزام بالموعد، وتأخير الأعمال المهمة يكلف أكثر. صارم = يجب الالتزام، وإلا فلا توجد خطة.')},
+      {t: '[data-t=goal]', h: L2('Goal', 'الهدف'), x: L2('Finish everything as early as possible, or be late as little as possible.', 'إنهاء كل شيء بأبكر وقت ممكن، أو التأخر أقل ما يمكن.')},
+      {t: '[data-t=f-write]', h: L2('Decide: where the dates go', 'القرار: أين تُكتب التواريخ'), x: L2('Scheduled Start and Scheduled End receive the plan when you apply.', 'البداية المجدولة والنهاية المجدولة تستقبلان الخطة عند التطبيق.')},
+      ...review(3, {
+        results: L2('Each job: its machine, today\'s start, the new start and end, and the minutes late.', 'كل عمل: ماكينته، وبداية اليوم، والبداية والنهاية الجديدتان، ودقائق التأخير.'),
+        picture: [
+          {t: '[data-t=gantt]', h: L2('See it on a Gantt', 'شاهدها على مخطط جانت'), x: L2('Open the Gantt.', 'افتح مخطط جانت.'), until: () => ow.view === 'gantt'},
+          {t: '[data-t=ganttview]', h: L2('Reading the Gantt', 'قراءة مخطط جانت'), x: L2('One row per work center; painting starts after its cutting. Dashed lines are deadlines. That is the whole path for "When?".', 'صف لكل مركز عمل؛ يبدأ الدهان بعد القص الخاص به. الخطوط المتقطعة هي المواعيد النهائية. هذا هو المسار كاملًا لسؤال «متى؟».')}]})]},
+    {title: L2('Which route? (delivery routing)', 'أي مسار؟ (توجيه التوصيل)'), desc: L2('The whole path on two vans and seven deliveries: stops, load, depot, vans, goal, check, solve, map, apply.', 'المسار كاملًا على سيارتين وسبعة توصيلات: المحطات، الحمولة، المستودع، السيارات، الهدف، الفحص، الحل، الخريطة، التطبيق.'), start: () => act.go('problems'), steps: [
+      {t: '[data-t=prob4]', h: L2('The question: which route?', 'السؤال: أي مسار؟'), x: L2('Two vans, seven deliveries. Which van goes where, in which order, driving as little as possible? Open "Plan delivery routes".', 'سيارتان وسبعة توصيلات. أي سيارة تذهب إلى أين وبأي ترتيب، بأقل قيادة ممكنة؟ افتح «تخطيط مسارات التوصيل».'), until: onProblem(4)},
+      {t: '[data-t=f-model]', h: L2('Which records', 'أي السجلات'), x: L2('Deliveries: each one gets a van, a stop number and an arrival time.', 'التوصيلات: كل توصيل يحصل على سيارة ورقم محطة ووقت وصول.')},
+      {t: '[data-t=f-loc]', h: L2('Where each stop is', 'أين كل محطة'), x: L2('From the customer\'s location on the map. Check Setup lists customers with no location.', 'من موقع العميل على الخريطة. يعرض فحص الإعداد العملاء الذين ليس لهم موقع.')},
+      {t: '[data-t=f-demand]', h: L2('How much each stop needs', 'كم تحتاج كل محطة'), x: L2('Number of packages. A van never carries more than its capacity.', 'عدد الطرود. لا تحمل السيارة أبدًا أكثر من سعتها.')},
+      {t: '[data-t=f-depot]', h: L2('Depot', 'المستودع'), x: L2('Vans start and end here. Speed and road factor turn distance into driving time.', 'تبدأ السيارات وتنتهي هنا. السرعة ومعامل الطريق يحوّلان المسافة إلى وقت قيادة.')},
+      {t: '[data-t=vcap0]', h: L2('Your vans', 'سياراتك'), x: L2('One line per van. Each carries up to 4 stops here; try 3 and Check Setup warns you.', 'سطر لكل سيارة. كل سيارة تحمل هنا حتى 4 محطات؛ جرّب 3 وسيحذّرك فحص الإعداد.')},
+      {t: '[data-t=balance]', h: L2('Goal: total km or fair routes', 'الهدف: إجمالي الكيلومترات أم مسارات عادلة'), x: L2('Off = fewest kilometres in total. On = make the longest route as short as possible, so no driver gets all the work.', 'إيقاف = أقل كيلومترات إجمالًا. تشغيل = اجعل أطول مسار أقصر ما يمكن، كي لا يأخذ سائق واحد كل العمل.')},
+      {t: '[data-t=f-drop]', h: L2('Too many stops for today?', 'محطات أكثر من اللازم اليوم؟'), x: L2('Allow Skipping Stops gives the best partial plan instead of "no plan possible".', '«السماح بتخطي المحطات» يعطي أفضل خطة جزئية بدل «لا توجد خطة ممكنة».')},
+      {t: '[data-t=f-rwrite]', h: L2('Decide: what is written', 'القرار: ما الذي يُكتب'), x: L2('The van\'s driver, the stop order and the arrival time are written on each delivery when you apply.', 'سائق السيارة وترتيب المحطة ووقت الوصول تُكتب على كل توصيل عند التطبيق.')},
+      ...review(4, {
+        results: L2('Each stop: its van, its number in the route, the arrival time and the km from the previous stop.', 'كل محطة: سيارتها، ورقمها في المسار، ووقت الوصول، والكيلومترات من المحطة السابقة.'),
+        picture: [
+          {t: '[data-t=map]', h: L2('See it on a map', 'شاهدها على خريطة'), x: L2('Open the Map.', 'افتح الخريطة.'), until: () => ow.view === 'map'},
+          {t: '[data-t=mapview]', h: L2('Reading the map', 'قراءة الخريطة'), x: L2('Each van in its colour, stops numbered in visiting order. That is the whole path for "Which route?".', 'كل سيارة بلونها، والمحطات مرقمة بترتيب الزيارة. هذا هو المسار كاملًا لسؤال «أي مسار؟».')}]})]},
     {title: L2('Build a Problem in six questions', 'أنشئ مسألة بستة أسئلة'), desc: L2('The guided builder: question, records, decide, goal, limits, review.', 'المنشئ الموجَّه: السؤال، السجلات، القرار، الهدف، الحدود، المراجعة.'), start: () => act.go('dashboard'), steps: [
       {t: '[data-t=menu-builder]', x: L2('Click Build a Problem.', 'انقر «أنشئ مسألة».'), until: () => ow.dlg === 'builder'},
       {t: '[data-t=bq-assignment]', x: L2('Pick the question by what Odoo writes on each record. Choose "Who does what?".', 'اختر السؤال حسب ما يكتبه أودو في كل سجل. اختر «من يفعل ماذا؟».'), until: () => ow.bq === 'assignment'},
@@ -1542,7 +1580,7 @@ function makeTourRunner(ow, getTours) {
           else if (s.auto) s.auto();
           else if (s.t === '[data-t=bnext]') { ow.bname = ow.bname || 'Next week'; ow.bstep++; }
           else [...box.querySelectorAll(s.t)].find(e => e.offsetParent !== null)?.click();
-        }, 2400);
+        }, window.__tourDelay || 2400);
       }
     },
   };
@@ -1561,8 +1599,8 @@ class SimBase extends Base {
 Object.assign(SimBase.prototype, {TYPE, STATUSL, STATUSC, STATEL, MACH, JOBS, COST, SJ, SM, STOPS, LET});
 
 class Row extends Base {
-  static template = xml`<div class="o_row"><span t-esc="t(props.label)"/><span><t t-slot="default"/></span></div>`;
-  static props = ['label', 'slots?'];
+  static template = xml`<div class="o_row" t-att-data-t="props.tid"><span t-esc="t(props.label)"/><span><t t-slot="default"/></span></div>`;
+  static props = ['label', 'tid?', 'slots?'];
 }
 class Switch extends Component {
   static template = xml`<button type="button" t-att-class="'o_switch' + (props.value ? ' on' : '')" t-att-aria-pressed="props.value ? 'true' : 'false'" t-att-data-t="props.tid" t-on-click="props.onToggle"/>`;
@@ -1719,14 +1757,14 @@ class LpDecisionPage extends SimBase {
 <div class="o_group">
   <div class="o_sec" t-esc="t(L2('Decision', 'القرار'))"/><div class="o_sec" t-esc="t(L2('Goal', 'الهدف'))"/>
   <div>
-    <Row label="L2('Decision Field', 'حقل القرار')"><t t-esc="t(L2('Quantity To Produce (Manufacturing Order)', 'الكمية المطلوب إنتاجها (أمر التصنيع)'))"/></Row>
-    <Row label="L2('Variable Type', 'نوع المتغير')"><div class="o_radio"><label t-foreach="vtypes" t-as="v" t-key="v[0]"><input type="radio" name="vt" t-att-value="v[0]" t-model="p.vtype"/> <t t-esc="t(v[1])"/></label></div></Row>
+    <Row tid="'f-var'" label="L2('Decision Field', 'حقل القرار')"><t t-esc="t(L2('Quantity To Produce (Manufacturing Order)', 'الكمية المطلوب إنتاجها (أمر التصنيع)'))"/></Row>
+    <Row tid="'f-vtype'" label="L2('Variable Type', 'نوع المتغير')"><div class="o_radio"><label t-foreach="vtypes" t-as="v" t-key="v[0]"><input type="radio" name="vt" t-att-value="v[0]" t-model="p.vtype"/> <t t-esc="t(v[1])"/></label></div></Row>
     <Row label="L2('Minimum', 'الحد الأدنى')">0.00</Row>
     <Row label="L2('Maximum', 'الحد الأقصى')"><t t-esc="t(L2('No Maximum', 'بلا حد أقصى'))"/></Row>
   </div>
   <div>
     <Row label="L2('Goal', 'الهدف')"><div class="o_inline"><label><input type="radio" name="gs" value="max" t-model="p.sense"/> <t t-esc="t(L2('Maximize', 'تعظيم'))"/></label><label><input type="radio" name="gs" value="min" t-model="p.sense"/> <t t-esc="t(L2('Minimize', 'تقليل'))"/></label></div></Row>
-    <Row label="L2('Objective Value', 'قيمة الهدف')"><span class="o_tag" t-esc="t(L2('Product > Profit per Unit', 'المنتج > الربح لكل وحدة'))"/></Row>
+    <Row tid="'f-obj'" label="L2('Objective Value', 'قيمة الهدف')"><span class="o_tag" t-esc="t(L2('Product > Profit per Unit', 'المنتج > الربح لكل وحدة'))"/></Row>
     <table class="o_list" style="margin-top:6px"><tr><th t-esc="t(L2('Record', 'السجل'))"/><th class="n" t-esc="t(L2('Profit per Unit', 'الربح لكل وحدة'))"/></tr><tr t-foreach="p.records" t-as="r" t-key="r_index"><td t-esc="t(r.n)"/><td class="n" t-esc="fmt(r.p)"/></tr></table>
   </div>
 </div>`;
@@ -1750,16 +1788,16 @@ class AssignPage extends SimBase {
 <div>
   <div class="o_group">
     <div>
-      <Row label="L2('Assigned Field', 'الحقل المعيَّن')"><t t-esc="t(L2('Work Center', 'مركز العمل'))"/></Row>
+      <Row tid="'f-assign'" label="L2('Assigned Field', 'الحقل المعيَّن')"><t t-esc="t(L2('Work Center', 'مركز العمل'))"/></Row>
       <Row label="L2('Resources Filter', 'عامل تصفية الموارد')"><span class="o_domain" t-esc="MACH.map(m => t(m.n)).join(', ')"/></Row>
       <Row label="L2('Goal', 'الهدف')"><t t-esc="t(L2('Minimize', 'تقليل'))"/></Row>
-      <Row label="L2('Cost', 'التكلفة')"><t t-esc="t(L2('Record field x resource field', 'حقل السجل × حقل المورد'))"/></Row>
-      <Row label="L2('Every Record Must Be Assigned', 'يجب تعيين كل سجل')"><Switch value="p.all" onToggle="() => this.flip(p, 'all')"/></Row>
+      <Row tid="'f-cost'" label="L2('Cost', 'التكلفة')"><t t-esc="t(L2('Record field x resource field', 'حقل السجل × حقل المورد'))"/></Row>
+      <Row tid="'f-all'" label="L2('Every Record Must Be Assigned', 'يجب تعيين كل سجل')"><Switch value="p.all" onToggle="() => this.flip(p, 'all')"/></Row>
     </div>
     <div>
       <Row label="L2('Record Match Field', 'حقل مطابقة السجل')"><t t-esc="t(L2('Skill', 'المهارة'))"/></Row>
       <Row label="L2('Resource Match Field', 'حقل مطابقة المورد')"><t t-esc="t(L2('Skill', 'المهارة'))"/></Row>
-      <Row label="L2('When Not Matching', 'عند عدم التطابق')"><t t-esc="t(L2('Forbid', 'منع'))"/></Row>
+      <Row tid="'f-match'" label="L2('When Not Matching', 'عند عدم التطابق')"><t t-esc="t(L2('Forbid', 'منع'))"/></Row>
       <Row label="L2('Resource Capacity', 'سعة المورد')"><t t-esc="t(L2('Jobs at Once', 'أعمال في الوقت نفسه'))"/></Row>
     </div>
   </div>
@@ -1776,18 +1814,18 @@ class SchedPage extends SimBase {
   static template = xml`
 <div class="o_group">
   <div>
-    <Row label="L2('Duration Field', 'حقل المدة')"><t t-esc="t(L2('Expected Duration', 'المدة المتوقعة'))"/></Row>
+    <Row tid="'f-dur'" label="L2('Duration Field', 'حقل المدة')"><t t-esc="t(L2('Expected Duration', 'المدة المتوقعة'))"/></Row>
     <Row label="L2('Duration Unit', 'وحدة المدة')"><t t-esc="t(L2('Hours', 'ساعات'))"/></Row>
-    <Row label="L2('Resource Field', 'حقل المورد')"><t t-esc="t(L2('Work Center', 'مركز العمل'))"/></Row>
-    <Row label="L2('Predecessors Field', 'حقل الأعمال السابقة')"><t t-esc="t(L2('Blocked By', 'محظور بواسطة'))"/></Row>
+    <Row tid="'f-res'" label="L2('Resource Field', 'حقل المورد')"><t t-esc="t(L2('Work Center', 'مركز العمل'))"/></Row>
+    <Row tid="'f-pred'" label="L2('Predecessors Field', 'حقل الأعمال السابقة')"><t t-esc="t(L2('Blocked By', 'محظور بواسطة'))"/></Row>
     <Row label="L2('Deadline Field', 'حقل الموعد النهائي')"><t t-esc="t(L2('Deadline', 'الموعد النهائي'))"/></Row>
-    <Row label="L2('Deadlines', 'المواعيد النهائية')"><div class="o_inline"><label><input type="radio" name="hd" t-att-checked="!p.hard" t-on-change="() => this.p.hard = false"/> <t t-esc="t(L2('Soft (penalised when late)', 'مرن (بغرامة عند التأخير)'))"/></label><label><input type="radio" name="hd" t-att-checked="p.hard" t-on-change="() => this.p.hard = true"/> <t t-esc="t(L2('Hard (must be met)', 'صارم (يجب الالتزام)'))"/></label></div></Row>
+    <Row tid="'f-hard'" label="L2('Deadlines', 'المواعيد النهائية')"><div class="o_inline"><label><input type="radio" name="hd" t-att-checked="!p.hard" t-on-change="() => this.p.hard = false"/> <t t-esc="t(L2('Soft (penalised when late)', 'مرن (بغرامة عند التأخير)'))"/></label><label><input type="radio" name="hd" t-att-checked="p.hard" t-on-change="() => this.p.hard = true"/> <t t-esc="t(L2('Hard (must be met)', 'صارم (يجب الالتزام)'))"/></label></div></Row>
   </div>
   <div>
     <Row label="L2('Scheduling Goal', 'هدف الجدولة')"><select data-t="goal" t-model="p.goal"><option value="span" t-esc="t(L2('Finish everything as early as possible', 'إنهاء كل شيء في أقرب وقت'))"/><option value="late" t-esc="t(L2('Minimise weighted lateness', 'تقليل التأخير الموزون'))"/></select></Row>
     <Row label="L2('Working Time', 'وقت العمل')"><t t-esc="t(L2('Around the clock (24/7)', 'على مدار الساعة'))"/></Row>
     <Row label="L2('Plan From', 'التخطيط من')"><t t-esc="t(L2('When solving', 'عند الحل'))"/></Row>
-    <Row label="L2('Write Start To', 'كتابة البداية في')"><t t-esc="t(L2('Scheduled Start', 'البداية المجدولة'))"/></Row>
+    <Row tid="'f-write'" label="L2('Write Start To', 'كتابة البداية في')"><t t-esc="t(L2('Scheduled Start', 'البداية المجدولة'))"/></Row>
     <Row label="L2('Write End To', 'كتابة النهاية في')"><t t-esc="t(L2('Scheduled End', 'النهاية المجدولة'))"/></Row>
   </div>
 </div>`;
@@ -1798,15 +1836,15 @@ class RoutePage extends SimBase {
 <div>
   <div class="o_group">
     <div>
-      <Row label="L2('Stop Location', 'موقع المحطة')"><t t-esc="t(L2('Contact field (uses its geolocation)', 'حقل جهة الاتصال (يستخدم موقعها)'))"/></Row>
+      <Row tid="'f-loc'" label="L2('Stop Location', 'موقع المحطة')"><t t-esc="t(L2('Contact field (uses its geolocation)', 'حقل جهة الاتصال (يستخدم موقعها)'))"/></Row>
       <Row label="L2('Contact Field', 'حقل جهة الاتصال')"><t t-esc="t(L2('Contact', 'جهة الاتصال'))"/></Row>
-      <Row label="L2('Depot', 'المستودع')"><span class="o_tag">My Company</span></Row>
-      <Row label="L2('Demand Field', 'حقل الطلب')"><t t-esc="t(L2('Number of Packages', 'عدد الطرود'))"/></Row>
-      <Row label="L2('Allow Skipping Stops', 'السماح بتخطي المحطات')"><Switch value="p.drop" onToggle="() => this.flip(p, 'drop')"/></Row>
+      <Row tid="'f-depot'" label="L2('Depot', 'المستودع')"><span class="o_tag">My Company</span></Row>
+      <Row tid="'f-demand'" label="L2('Demand Field', 'حقل الطلب')"><t t-esc="t(L2('Number of Packages', 'عدد الطرود'))"/></Row>
+      <Row tid="'f-drop'" label="L2('Allow Skipping Stops', 'السماح بتخطي المحطات')"><Switch value="p.drop" onToggle="() => this.flip(p, 'drop')"/></Row>
       <Row label="L2('Balance Routes', 'موازنة المسارات')"><Switch value="p.balance" tid="'balance'" onToggle="() => this.flip(p, 'balance')"/></Row>
     </div>
     <div>
-      <Row label="L2('Write Vehicle To', 'كتابة المركبة في')"><t t-esc="t(L2('Responsible', 'المسؤول'))"/></Row>
+      <Row tid="'f-rwrite'" label="L2('Write Vehicle To', 'كتابة المركبة في')"><t t-esc="t(L2('Responsible', 'المسؤول'))"/></Row>
       <Row label="L2('Write Stop Order To', 'كتابة ترتيب المحطة في')"><t t-esc="t(L2('Sequence', 'التسلسل'))"/></Row>
       <Row label="L2('Write Arrival Time To', 'كتابة وقت الوصول في')"><t t-esc="t(L2('Scheduled Date', 'التاريخ المجدول'))"/></Row>
       <Row label="L2('Average Speed (km/h)', 'متوسط السرعة (كم/س)')">40.00</Row>
@@ -1846,9 +1884,9 @@ class ProblemFormView extends SimBase {
       <div class="o_title" t-esc="t(p.name)"/>
       <div class="o_group">
         <div>
-          <Row label="L2('Problem Type', 'نوع المسألة')"><t t-esc="t(TYPE[p.type])"/></Row>
-          <Row label="L2('Records Model', 'نموذج السجلات')"><t t-esc="t(p.model)"/></Row>
-          <Row label="L2('Records Filter', 'عامل تصفية السجلات')"><span class="o_domain" t-esc="t(p.filter)"/> <small style="color:var(--o-muted)"><t t-esc="nrec"/> <t t-esc="t(L2('record(s)', 'سجل'))"/></small></Row>
+          <Row tid="'f-type'" label="L2('Problem Type', 'نوع المسألة')"><t t-esc="t(TYPE[p.type])"/></Row>
+          <Row tid="'f-model'" label="L2('Records Model', 'نموذج السجلات')"><t t-esc="t(p.model)"/></Row>
+          <Row tid="'f-filter'" label="L2('Records Filter', 'عامل تصفية السجلات')"><span class="o_domain" t-esc="t(p.filter)"/> <small style="color:var(--o-muted)"><t t-esc="nrec"/> <t t-esc="t(L2('record(s)', 'سجل'))"/></small></Row>
         </div>
         <div>
           <Row label="L2('Last Run', 'آخر تشغيل')"><a t-if="runs.length" t-on-click="() => this.act.openRun(runs[0].id, 'problem')" t-esc="runs[0].name"/></Row>
@@ -1938,7 +1976,7 @@ class RunFormView extends SimBase {
       <div class="o_group">
         <div>
           <Row label="L2('Problem', 'المسألة')"><a t-on-click="() => this.act.go('problem', {tab: 0})" t-esc="t(p.name)"/></Row>
-          <Row label="L2('Solver Status', 'حالة المحلِّل')"><Pill status="run.status"/></Row>
+          <Row tid="'r-status'" label="L2('Solver Status', 'حالة المحلِّل')"><Pill status="run.status"/></Row>
           <Row label="L2('Objective', 'الهدف')"><t t-esc="fmt(run.obj, 2)"/></Row>
           <Row label="L2('Gap (%)', 'الفجوة (%)')">0.00</Row>
           <Row label="L2('Solve Time (s)', 'زمن الحل (ثانية)')"><t t-esc="fmt(run.time, 2)"/></Row>
@@ -1954,7 +1992,7 @@ class RunFormView extends SimBase {
       <div class="o_page">
         <t t-if="ow.rtab === 0">
           <t t-if="run.kpis.length">
-            <div class="o_listwrap"><table class="o_list">
+            <div class="o_listwrap"><table class="o_list" data-t="r-benefit">
               <tr><th t-esc="t(L2('Measure', 'المقياس'))"/><th class="n" t-esc="t(L2('Current Plan', 'الخطة الحالية'))"/><th class="n" t-esc="t(L2('Proposal', 'المقترح'))"/><th class="n" t-esc="t(L2('Change', 'التغيير'))"/><th class="n" t-esc="t(L2('Change (%)', 'التغير (%)'))"/><th t-esc="t(L2('Note', 'ملاحظة'))"/></tr>
               <tr t-foreach="run.kpis" t-as="k" t-key="k_index" t-att-style="improved(k) ? 'color:#1e7e34' : ''">
                 <td t-esc="t(k.n)"/><td class="n" t-esc="comparable(k) ? fmt(k.before, 2) : ''"/><td class="n" t-esc="fmt(k.after, 2)"/><td class="n" t-esc="comparable(k) ? fmt(k.after - k.before, 2) : ''"/><td class="n" t-esc="comparable(k) and k.before ? fmt((k.after - k.before) / Math.abs(k.before) * 100, 2) : ''"/><td t-esc="k.note ? t(k.note) : ''"/>
@@ -1966,7 +2004,7 @@ class RunFormView extends SimBase {
         </t>
         <t t-elif="ow.rtab === 1">
           <div class="o_head" t-if="ow.choose"><span style="color:var(--o-muted)" t-esc="t(L2('Select the lines to apply, then use Apply Selected.', 'حدد الأسطر المراد تطبيقها ثم استخدم «تطبيق المحدد».'))"/><button class="btn btn-primary" data-t="applysel" t-on-click="applySelected" t-esc="t(L2('Apply Selected', 'تطبيق المحدد'))"/></div>
-          <div class="o_listwrap" t-if="run.lines.length"><table class="o_list">
+          <div class="o_listwrap" t-if="run.lines.length"><table class="o_list" data-t="r-results">
             <tr><th t-if="ow.choose"/><th t-foreach="resultHead" t-as="h" t-key="h_index" t-att-class="h_index ? 'n' : ''" t-esc="t(h)"/></tr>
             <tr t-foreach="resultRows" t-as="row" t-key="row_index">
               <td t-if="ow.choose"><input type="checkbox" class="o_check" t-model="ow.pick[row_index]"/></td>
@@ -2254,8 +2292,8 @@ class TourBubble extends Base {
   static template = xml`
 <t t-if="ts.i >= 0 and ts.pos">
   <div class="o_tour_dot" t-att-style="'left:' + (pos.x + pos.w / 2 - 9) + 'px;top:' + (pos.y + pos.h / 2 - 9) + 'px'"/>
-  <div class="o_tour" t-ref="bubble" t-att-style="'left:' + left + 'px;top:' + top + 'px'" role="dialog" aria-live="polite">
-    <b t-esc="t(trip.title)"/><t t-esc="t(step.x)"/>
+  <div class="o_tour" t-ref="bubble" t-att-style="'left:' + left + 'px;' + (below ? 'top:' + (pos.y + pos.h + 14) + 'px' : 'bottom:' + Math.max(10, pos.bh - pos.y + 14) + 'px')" role="dialog" aria-live="polite">
+    <small class="o_tour_name" t-esc="t(trip.title)"/><b t-esc="t(step.h or trip.title)"/><t t-esc="t(step.x)"/>
     <div class="o_tour_foot">
       <small><t t-esc="ts.k + 1"/> / <t t-esc="trip.steps.length"/></small>
       <span class="o_btns">
@@ -2270,7 +2308,8 @@ class TourBubble extends Base {
   get trip() { return this.env.tours[this.ts.i]; }
   get step() { return this.trip.steps[this.ts.k]; }
   get last() { return this.ts.k === this.trip.steps.length - 1; }
-  get below() { return this.pos.y + this.pos.h + 200 < this.pos.bh; }
+  /** Below the target when there is room, otherwise above it (anchored by its bottom, so any height fits). */
+  get below() { return this.pos.y + this.pos.h + 230 < this.pos.bh || this.pos.y < 230; }
   get left() { const w = Math.min(320, this.pos.bw - 20); return Math.max(10, Math.min(this.pos.bw - w - 10, this.pos.x + this.pos.w / 2 - w / 2)); }
   get top() { return this.below ? this.pos.y + this.pos.h + 14 : Math.max(56, this.pos.y - 14 - 170); }
 }
