@@ -1,6 +1,7 @@
 # core engine first, then the problem types and the dashboard that extend it
 from . import or_problem
 from . import or_problem_constraint
+from . import or_field_insight
 from . import or_run
 from . import res_config_settings
 from . import or_problem_scheduling

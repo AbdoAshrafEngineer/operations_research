@@ -123,6 +123,10 @@ class OrProblemBuilder(models.TransientModel):
     vehicle_match_count = fields.Integer(compute='_compute_vehicle_match_count')
     # 6. review
     summary = fields.Html(compute='_compute_summary', sanitize=False)
+    # what Odoo will read on real records, shown under each step
+    decide_preview = fields.Html(compute='_compute_previews', sanitize=False)
+    goal_preview = fields.Html(compute='_compute_previews', sanitize=False)
+    limits_preview = fields.Html(compute='_compute_previews', sanitize=False)
 
     # ------------------------------------------------------------------ computes
     @api.depends('model_name', 'domain')
@@ -318,6 +322,68 @@ class OrProblemBuilder(models.TransientModel):
         self.step = STEPS[max(STEPS.index(self.step) - 1, 0)]
         return self._reopen()
 
+    # ------------------------------------------------------------------ previews
+    @api.depends('question', 'model_name', 'domain', 'decide_number_id', 'decide_link_id', 'decide_date_id',
+                 'end_field_id', 'goal_path', 'assign_goal', 'res_cost_field_id', 'resource_domain',
+                 'deadline_field_id', 'limit_ids.coef_path', 'limit_ids.name', 'max_mode', 'max_field_id',
+                 'capacity_field_id', 'load_field_id', 'duration_field_id', 'resource_field_id',
+                 'predecessor_field_id', 'partner_field_id', 'demand_field_id')
+    def _compute_previews(self):
+        Problem = self.env['or.problem']
+        _ = self.env._
+        for wiz in self:
+            wiz.decide_preview = wiz.goal_preview = wiz.limits_preview = False
+            model = wiz.model_name
+            if not model or model not in self.env:
+                continue
+            q = wiz.question
+
+            def spec(field, prefix=''):
+                return ((prefix + field.field_description) if prefix else field.field_description, field.name) \
+                    if field else (None, None)
+
+            def show(specs, on_model=None, domain=None, title=None):
+                return Problem._or_preview_html(on_model or model, domain if domain is not None else wiz.domain,
+                                                [item for item in specs if item[1]], title=title)
+
+            if q == 'lp':
+                wiz.decide_preview = show([spec(wiz.decide_number_id, _("Today: "))])
+                if wiz.goal_path:
+                    wiz.goal_preview = show([(wiz._path_label(wiz.goal_path), wiz.goal_path)])
+                specs = [(limit.name or wiz._path_label(limit.coef_path), limit.coef_path)
+                         for limit in wiz.limit_ids if limit.coef_path]
+                if wiz.max_mode == 'field':
+                    specs.append(spec(wiz.max_field_id, _("Maximum: ")))
+                wiz.limits_preview = show(specs)
+            elif q == 'assignment':
+                wiz.decide_preview = show([spec(wiz.decide_link_id, _("Today: "))])
+                rel = wiz.decide_link_id.relation
+                if rel and wiz.assign_goal == 'cost' and wiz.res_cost_field_id:
+                    wiz.goal_preview = show([spec(wiz.res_cost_field_id)], on_model=rel, domain=wiz.resource_domain)
+                parts = []
+                if rel and wiz.capacity_field_id:
+                    parts.append(show([spec(wiz.capacity_field_id)], on_model=rel, domain=wiz.resource_domain))
+                if wiz.capacity_field_id and wiz.load_field_id:
+                    parts.append(show([spec(wiz.load_field_id)]))
+                wiz.limits_preview = Markup('').join(part for part in parts if part) or False
+            elif q == 'scheduling':
+                wiz.decide_preview = show([spec(wiz.decide_date_id, _("Today: ")), spec(wiz.end_field_id, _("Today: "))])
+                wiz.goal_preview = show([spec(wiz.deadline_field_id)])
+                wiz.limits_preview = show([spec(wiz.duration_field_id), spec(wiz.resource_field_id),
+                                           spec(wiz.predecessor_field_id)])
+            else:
+                wiz.decide_preview = show([spec(wiz.partner_field_id)])
+                wiz.limits_preview = show([spec(wiz.demand_field_id)])
+
+    @api.onchange('goal_path')
+    def _onchange_goal_path_check(self):
+        if self.question != 'lp':
+            return
+        warning = self.env['or.problem']._or_path_warning(self.model_name, self.goal_path)
+        if warning:
+            self.goal_path = False
+            return warning
+
     # ------------------------------------------------------------------ summary
     def _path_label(self, path):
         """'product_id.list_price' -> 'Product > Sales Price' (the labels the user sees)."""
@@ -340,6 +406,7 @@ class OrProblemBuilder(models.TransientModel):
 
     @api.depends('question', 'model_id', 'record_count', 'decide_number_id', 'decide_link_id', 'decide_date_id',
                  'goal_sense', 'goal_path', 'assign_goal', 'res_cost_field_id', 'sched_goal', 'limit_ids',
+                 'limit_ids.rhs_unit', 'limit_ids.rhs_value',
                  'max_mode', 'capacity_field_id', 'duration_field_id', 'resource_field_id', 'predecessor_field_id',
                  'working_hours', 'partner_field_id', 'vehicle_field_id', 'vehicle_count', 'vehicle_capacity',
                  'vehicle_match_count', 'sequence_field_id', 'eta_field_id')
@@ -359,7 +426,8 @@ class OrProblemBuilder(models.TransientModel):
                          value=wiz._path_label(wiz.goal_path) or _("(no value chosen)"))
                 ops = dict(self.env['or.problem.builder.limit']._fields['operator']._description_selection(self.env))
                 limits = [_("%(name)s %(op)s %(amount)s", name=l.name, op=ops[l.operator],
-                            amount=wiz._number(l.rhs_value)) for l in wiz.limit_ids]
+                            amount=(wiz._number(l.rhs_value) + (' ' + l.rhs_unit if l.rhs_unit else '')))
+                          for l in wiz.limit_ids]
                 if wiz.max_mode == 'current':
                     limits.append(_("never more than today's value"))
                 elif wiz.max_mode == 'field' and wiz.max_field_id:
@@ -413,7 +481,8 @@ class OrProblemBuilder(models.TransientModel):
                                 self.max_field_id.id if self.max_mode == 'field' else False),
                 'constraint_ids': [Command.create({
                     'name': limit.name, 'coef_mode': 'field' if limit.coef_path else 'one',
-                    'coef_path': limit.coef_path or False, 'operator': limit.operator, 'rhs_value': limit.rhs_value})
+                    'coef_path': limit.coef_path or False, 'operator': limit.operator, 'rhs_value': limit.rhs_value,
+                    'rhs_unit': limit.rhs_unit or False})
                     for limit in self.limit_ids],
             })
         elif q == 'assignment':
@@ -482,3 +551,14 @@ class OrProblemBuilderLimit(models.TransientModel):
     coef_path = fields.Char(string='Each Record Uses', help="Leave empty to count 1 per unit.")
     operator = fields.Selection([('<=', 'at most'), ('>=', 'at least'), ('=', 'exactly')], default='<=', required=True)
     rhs_value = fields.Float(string='Amount')
+    rhs_unit = fields.Char(string='Unit', help="The unit of the amount (hours, kg, SAR...).")
+
+    @api.onchange('coef_path')
+    def _onchange_coef_path(self):
+        Problem = self.env['or.problem']
+        warning = Problem._or_path_warning(self.model_name, self.coef_path)
+        if warning:
+            self.coef_path = False
+            return warning
+        if self.coef_path:
+            self.rhs_unit = Problem._or_unit_guess(self.model_name, self.coef_path) or self.rhs_unit

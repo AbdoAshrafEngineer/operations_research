@@ -39,11 +39,16 @@ class OrProblemConstraint(models.Model):
         [('constant', 'Fixed value'), ('group_field', 'Field on the grouped record')],
         string='Limit Type', default='constant', required=True)
     rhs_value = fields.Float(string='Limit')
+    rhs_unit = fields.Char(string='Unit',
+                           help="The unit the limit is written in (hours, kg, SAR...). Check Setup warns when the "
+                                "records use another unit.")
     rhs_field_id = fields.Many2one(
         'ir.model.fields', string='Limit Field', ondelete='set null',
         domain="[('model', '=', group_by_relation), ('ttype', 'in', ('float', 'integer', 'monetary'))]",
         help="E.g. the capacity field of the machine the records are grouped by.")
     summary = fields.Char(compute='_compute_summary')
+    coef_preview = fields.Html(compute='_compute_coef_preview', sanitize=False,
+                               help="A few real records and the value this constraint reads on each.")
 
     @api.depends('coef_field_id')
     def _compute_coef_path(self):
@@ -66,14 +71,38 @@ class OrProblemConstraint(models.Model):
         return ' > '.join(labels)
 
     @api.depends('coef_mode', 'coef_field_id', 'coef_path', 'operator', 'rhs_mode', 'rhs_value', 'rhs_field_id',
-                 'group_by_field_id')
+                 'group_by_field_id', 'rhs_unit')
     def _compute_summary(self):
         for line in self:
             weight = line._path_label(line.coef_path) if line.coef_mode == 'field' else '1'
             limit = (line.rhs_field_id.field_description if line.rhs_mode == 'group_field'
                      else '%g' % line.rhs_value)
             per = (' / %s' % line.group_by_field_id.field_description) if line.group_by_field_id else ''
-            line.summary = 'Σ %s × x %s %s%s' % (weight or '?', line.operator, limit or '?', per)
+            unit = (' %s' % line.rhs_unit) if line.rhs_unit and line.rhs_mode != 'group_field' else ''
+            line.summary = 'Σ %s × x %s %s%s%s' % (weight or '?', line.operator, limit or '?', unit, per)
+
+    @api.depends('coef_mode', 'coef_path', 'domain', 'model_name', 'problem_id.domain')
+    def _compute_coef_preview(self):
+        Problem = self.env['or.problem']
+        for line in self:
+            if line.coef_mode != 'field' or not line.coef_path or line.model_name not in self.env:
+                line.coef_preview = False
+                continue
+            domain = line.problem_id.domain or '[]'
+            if line.domain and line.domain.strip() not in ('', '[]'):
+                domain = '%s + %s' % (domain, line.domain)
+            line.coef_preview = Problem._or_preview_html(
+                line.model_name, domain, [(line._path_label(line.coef_path), line.coef_path)])
+
+    @api.onchange('coef_path')
+    def _onchange_coef_path(self):
+        Problem = self.env['or.problem']
+        warning = Problem._or_path_warning(self.model_name, self.coef_path)
+        if warning:
+            self.coef_path = False
+            return warning
+        if self.coef_path and not self.rhs_unit:
+            self.rhs_unit = Problem._or_unit_guess(self.model_name, self.coef_path) or False
 
     @api.constrains('coef_field_id', 'group_by_field_id', 'rhs_field_id', 'rhs_mode', 'domain', 'coef_path')
     def _check_fields(self):

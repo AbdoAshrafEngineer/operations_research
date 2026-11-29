@@ -1,6 +1,6 @@
 {
     'name': 'Operations Research: Best Plans for Any Model (OR-Tools)',
-    'version': '20.0.1.2.1',
+    'version': '20.0.1.3.0',
     'category': 'Productivity',
     'summary': 'Find the best plan inside Odoo: quantities, assignments, schedules and delivery routes '
                'with Google OR-Tools. Review, then apply. Videos and guided tours included.',
@@ -14,6 +14,7 @@ press Solve, review the proposal and apply it to your records.
 * Build a Problem: six plain questions, every field pre-filled from your data
 * 19 ready-made templates (delivery routes, workshop plan, leads to teams, budgets...)
 * Check Setup: what is missing, in plain words, before you solve
+* See real values under every field you pick; mixed units and currencies are flagged
 * Linear / integer programs, assignment, scheduling within working hours (Gantt) and vehicle routing (map)
 * See the gain against the current plan, apply only the lines you choose, undo an apply
 * Review-then-apply with conflict detection, scenarios (what-if), sensitivity analysis

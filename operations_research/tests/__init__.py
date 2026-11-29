@@ -9,3 +9,4 @@ from . import test_templates_checks
 from . import test_benefit_undo
 from . import test_ui
 from . import test_builder
+from . import test_field_insight

@@ -123,6 +123,7 @@ class OrProblem(models.Model):
             if zero:
                 checks.append((WARNING, _("%(count)s record(s) have no value for the goal (counted as 0): %(names)s",
                                           count=len(zero), names=names(zero))))
+            checks += self._or_unit_checks(records, self.objective_path, _("The goal"))
         else:
             checks.append((WARNING, _("No goal value is set: every solution is equally good.")))
         if self.ub_field_id:
@@ -137,6 +138,13 @@ class OrProblem(models.Model):
                 checks.append((WARNING, _("Limit %s applies to no record.", line.name)))
             for message in log:
                 checks.append((WARNING, '%s: %s' % (line.name, message)))
+            if line.coef_mode == 'field' and line.coef_path:
+                subset = records
+                domain = self._or_eval_domain(line.domain)
+                if domain:
+                    subset = records.filtered_domain(domain)
+                checks += self._or_unit_checks(subset, line.coef_path, _("Limit %s", line.name),
+                                               limit_unit=line.rhs_unit if line.rhs_mode == 'constant' else None)
         if not self.constraint_ids.filtered('active') and self.ub_infinite and not self.ub_field_id:
             checks.append((BLOCKER, _("There is no limit and no maximum: the best plan would be infinite. "
                                       "Add a limit or a maximum.")))
@@ -174,6 +182,11 @@ class OrProblem(models.Model):
                 "Without a capacity field each resource takes one record: %(tasks)s records but "
                 "%(res)s resources. Choose a capacity field or add resources.",
                 tasks=len(records), res=len(resources))))
+        if self.assign_task_load_field_id:
+            checks += self._or_unit_checks(records, self.assign_task_load_field_id.name, _("The load"))
+        if self.assign_cost_mode != 'constant' and self.assign_resource_cost_field_id:
+            checks += self._or_unit_checks(resources, self.assign_resource_cost_field_id.name, _("The cost"),
+                                           model_name=self.assign_model_name)
         if self.assign_task_load_field_id:
             zero = records.filtered(lambda task: not loads[task.id])
             if zero:
@@ -265,6 +278,7 @@ class OrProblem(models.Model):
                                       count=len(missing), names=names(missing))))
         checks += [(WARNING, message) for message in log]
         if self.route_demand_field_id:
+            checks += self._or_unit_checks(records, self.route_demand_field_id.name, _("The load of each stop"))
             empty = [rec for rec in records if not self._or_num(rec, self.route_demand_field_id, 0.0)]
             if empty:
                 checks.append((INFO, _("%(count)s stop(s) have no load: %(names)s",
