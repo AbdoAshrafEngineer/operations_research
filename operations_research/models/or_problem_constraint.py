@@ -50,6 +50,25 @@ class OrProblemConstraint(models.Model):
     coef_preview = fields.Html(compute='_compute_coef_preview', sanitize=False,
                                help="A few real records and the value this constraint reads on each.")
 
+    # A non-manager changing a limit or a vehicle changes the problem: see or.problem._or_config_changed
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records.problem_id._or_config_changed()
+        return records
+
+    def write(self, vals):
+        problems = self.problem_id
+        res = super().write(vals)
+        (problems | self.problem_id)._or_config_changed()
+        return res
+
+    def unlink(self):
+        problems = self.problem_id
+        res = super().unlink()
+        problems._or_config_changed()
+        return res
+
     @api.depends('coef_field_id')
     def _compute_coef_path(self):
         for line in self:

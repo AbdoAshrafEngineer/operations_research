@@ -131,6 +131,7 @@ def solve_linear(variables, objective, constraints, maximize=True, time_limit=30
     start = time.monotonic()
     status = map_mp_status(solver.Solve(params))
     wall = time.monotonic() - start
+    remaining = (time_limit - wall) if time_limit else None
 
     result = {
         'status': status,
@@ -146,13 +147,15 @@ def solve_linear(variables, objective, constraints, maximize=True, time_limit=30
         'constraints': {},
         'has_sensitivity': False,
     }
-    if status == INFEASIBLE and any(objective.values()):
+    if status == INFEASIBLE and any(objective.values()) and (remaining is None or remaining >= 0.5):
         # GLOP/SCIP may report a dual-infeasible (unbounded) model as INFEASIBLE.
-        # Re-solve as a pure feasibility problem to tell the two apart.
+        # Re-solve as a pure feasibility problem to tell the two apart, within what is left
+        # of the time limit: the whole call never runs longer than ``time_limit``.
         feasibility = solve_linear(variables, {}, constraints, maximize=maximize,
-                                   time_limit=time_limit, num_threads=num_threads)
+                                   time_limit=remaining, num_threads=num_threads)
         if feasibility['status'] in SOLUTION_STATUSES:
             result['status'] = status = UNBOUNDED
+        result['wall_time'] = time.monotonic() - start
     if status not in SOLUTION_STATUSES:
         return result
 
@@ -194,10 +197,53 @@ def solve_linear(variables, objective, constraints, maximize=True, time_limit=30
     return result
 
 
+def elastic_repair(variables, constraints, time_limit=30, num_threads=1):
+    """Smallest change of the limits that makes an infeasible program feasible.
+
+    Every row gets a slack: ``a.x - s <= b`` (at most), ``a.x + s >= b`` (at least),
+    ``a.x - s_up + s_down = b`` (exactly), ``s >= 0``. Minimising the relative slacks
+    ``sum s / max(1, |b|)`` gives one repair in business terms ("raise this limit by 6").
+    Variable bounds stay hard: if this model is infeasible too, the bounds are the cause.
+
+    :return: dict with ``status`` and ``changes`` ``{row key: signed change of the limit}``
+        (only rows that must change).
+    """
+    elastic_vars = list(variables)
+    rows = []
+    objective = {}
+    for index, cons in enumerate(constraints):
+        coefs = dict(cons['coefs'])
+        weight = 1.0 / max(1.0, abs(float(cons['rhs'])))
+        up, down = ('slack_up', index), ('slack_down', index)
+        if cons['op'] in ('<=', '='):
+            elastic_vars.append({'key': up, 'lb': 0.0, 'ub': None, 'type': 'continuous'})
+            coefs[up] = -1.0
+            objective[up] = weight
+        if cons['op'] in ('>=', '='):
+            elastic_vars.append({'key': down, 'lb': 0.0, 'ub': None, 'type': 'continuous'})
+            coefs[down] = 1.0
+            objective[down] = weight
+        rows.append({'key': cons['key'], 'coefs': coefs, 'op': cons['op'], 'rhs': cons['rhs']})
+    result = solve_linear(elastic_vars, objective, rows, maximize=False,
+                          time_limit=time_limit, num_threads=num_threads)
+    changes = {}
+    if result['status'] in SOLUTION_STATUSES:
+        for index, cons in enumerate(constraints):
+            change = (result['values'].get(('slack_up', index), 0.0)
+                      - result['values'].get(('slack_down', index), 0.0))
+            if abs(change) > 1e-6 * max(1.0, abs(float(cons['rhs']))):
+                changes[cons['key']] = change
+    return {'status': result['status'], 'changes': changes, 'wall_time': result['wall_time']}
+
+
 def solve_assignment(tasks, resources, costs, loads, capacities, allowed=None,
                      assign_all=True, unassigned_penalty=0.0, maximize=False,
                      time_limit=30, num_threads=1):
     """Generalised assignment problem (each task to at most/exactly one resource).
+
+    When every task has load 1 and no capacity is negative, the problem is a transportation
+    problem: its LP relaxation has integral optima, so it is solved exactly as a min-cost flow,
+    orders of magnitude faster than a MIP. Otherwise it is solved as a MIP.
 
     :param tasks: list of task keys
     :param resources: list of resource keys
@@ -206,38 +252,41 @@ def solve_assignment(tasks, resources, costs, loads, capacities, allowed=None,
     :param capacities: dict ``resource -> capacity``
     :param allowed: optional set of allowed ``(task, resource)`` pairs
     :return: dict like :func:`solve_linear` plus ``assignment`` ``{task: resource|None}``
+        and ``capacity_usage`` ``{resource: {activity, slack, dual}}``
     """
-    variables, objective = [], {}
     pairs = []
+    by_task = {task: [] for task in tasks}
+    by_res = {res: [] for res in resources}
     for task in tasks:
         for res in resources:
             if allowed is not None and (task, res) not in allowed:
                 continue
             key = (task, res)
             pairs.append(key)
-            variables.append({'key': key, 'type': 'binary'})
-            objective[key] = costs.get(key, 0.0)
+            by_task[task].append(key)
+            by_res[res].append(key)
+    if is_unit_assignment(tasks, resources, loads, capacities):
+        return _solve_assignment_flow(tasks, resources, costs, capacities, pairs, assign_all,
+                                      unassigned_penalty, maximize)
+
+    variables = [{'key': key, 'type': 'binary'} for key in pairs]
+    objective = {key: costs.get(key, 0.0) for key in pairs}
     constraints = []
     for task in tasks:
-        task_pairs = [p for p in pairs if p[0] == task]
-        if assign_all:
-            constraints.append({'key': ('task', task), 'coefs': dict.fromkeys(task_pairs, 1.0),
-                                'op': '=', 'rhs': 1.0})
-        else:
+        coefs = dict.fromkeys(by_task[task], 1.0)
+        if not assign_all:
             # slack variable u_t = 1 when task stays unassigned
             u_key = ('unassigned', task)
             variables.append({'key': u_key, 'type': 'binary'})
             if not maximize:
                 objective[u_key] = unassigned_penalty
-            coefs = dict.fromkeys(task_pairs, 1.0)
             coefs[u_key] = 1.0
-            constraints.append({'key': ('task', task), 'coefs': coefs, 'op': '=', 'rhs': 1.0})
+        constraints.append({'key': ('task', task), 'coefs': coefs, 'op': '=', 'rhs': 1.0})
     for res in resources:
-        res_pairs = [p for p in pairs if p[1] == res]
-        if not res_pairs:
+        if not by_res[res]:
             continue
         constraints.append({'key': ('res', res),
-                            'coefs': {p: loads.get(p[0], 1.0) for p in res_pairs},
+                            'coefs': {p: loads.get(p[0], 1.0) for p in by_res[res]},
                             'op': '<=', 'rhs': capacities.get(res, 1.0)})
     result = solve_linear(variables, objective, constraints, maximize=maximize,
                           time_limit=time_limit, num_threads=num_threads)
@@ -250,4 +299,97 @@ def solve_assignment(tasks, resources, costs, loads, capacities, allowed=None,
     result['capacity_usage'] = {
         key[1]: info for key, info in result['constraints'].items() if key[0] == 'res'
     }
+    return result
+
+
+def is_unit_assignment(tasks, resources, loads, capacities):
+    """True when every task loads its resource by exactly 1 and no capacity is negative."""
+    return (all(abs(loads.get(task, 1.0) - 1.0) <= EPS for task in tasks)
+            and all(capacities.get(res, 1.0) >= 0 for res in resources))
+
+
+# Integer costs for the flow solver: costs with up to 6 decimals stay exact, and the
+# largest cost is kept below 1e12 so sums of many costs stay far from the int64 limit.
+FLOW_MAX_DECIMALS = 6
+FLOW_MAX_COST = 10 ** 12
+
+
+def _cost_scale(values):
+    """(scale, exact): smallest power of ten turning every value into an integer."""
+    biggest = max((abs(v) for v in values), default=0.0)
+    for decimals in range(FLOW_MAX_DECIMALS + 1):
+        scale = 10 ** decimals
+        if biggest * scale > FLOW_MAX_COST:
+            return (10 ** max(decimals - 1, 0)), False
+        if all(abs(v * scale - round(v * scale)) <= 1e-9 * max(1.0, abs(v * scale)) for v in values):
+            return scale, True
+    return 10 ** FLOW_MAX_DECIMALS, False
+
+
+def _solve_assignment_flow(tasks, resources, costs, capacities, pairs, assign_all,
+                           unassigned_penalty, maximize):
+    """Unit-load assignment as a min-cost flow: source -> task -> resource -> sink.
+
+    A record left unassigned flows directly source -> sink at the unassigned cost
+    (the penalty when minimizing, 0 when maximizing, as in the MIP).
+    """
+    from ortools.graph.python import min_cost_flow
+
+    start = time.monotonic()
+    sign = -1.0 if maximize else 1.0
+    raw = [sign * costs.get(key, 0.0) for key in pairs]
+    bypass_cost = 0.0 if maximize else float(unassigned_penalty or 0.0)
+    scale, exact = _cost_scale(raw + ([bypass_cost] if not assign_all else []))
+
+    task_node = {task: i for i, task in enumerate(tasks)}
+    res_node = {res: len(tasks) + i for i, res in enumerate(resources)}
+    source, sink = len(tasks) + len(resources), len(tasks) + len(resources) + 1
+    flow = min_cost_flow.SimpleMinCostFlow()
+    for task in tasks:
+        flow.add_arc_with_capacity_and_unit_cost(source, task_node[task], 1, 0)
+    pair_arcs = []
+    for key, cost in zip(pairs, raw):
+        pair_arcs.append(flow.add_arc_with_capacity_and_unit_cost(
+            task_node[key[0]], res_node[key[1]], 1, int(round(cost * scale))))
+    for res in resources:
+        # whole tasks only: a capacity of 2.5 takes 2 tasks, exactly like the MIP
+        cap = int(math.floor(capacities.get(res, 1.0) + EPS))
+        flow.add_arc_with_capacity_and_unit_cost(res_node[res], sink, max(0, min(cap, len(tasks))), 0)
+    if not assign_all and tasks:
+        flow.add_arc_with_capacity_and_unit_cost(source, sink, len(tasks), int(round(bypass_cost * scale)))
+    flow.set_node_supply(source, len(tasks))
+    flow.set_node_supply(sink, -len(tasks))
+    status = flow.solve() if tasks else flow.OPTIMAL
+
+    result = {
+        'status': OPTIMAL if status == flow.OPTIMAL else (
+            INFEASIBLE if status in (flow.INFEASIBLE, flow.UNBALANCED) else ABNORMAL),
+        'solver': 'OR-Tools Min-Cost Flow',
+        'wall_time': 0.0,
+        'num_variables': flow.num_arcs(),
+        'num_constraints': flow.num_nodes(),
+        'objective': 0.0, 'bound': 0.0, 'gap': 0.0,
+        'values': {}, 'reduced_costs': {}, 'constraints': {}, 'has_sensitivity': False,
+        'exact_costs': exact,
+    }
+    assignment = dict.fromkeys(tasks)
+    usage = {}
+    if result['status'] == OPTIMAL:
+        total = 0.0
+        for key, arc in zip(pairs, pair_arcs):
+            if flow.flow(arc) > 0:
+                assignment[key[0]] = key[1]
+                total += costs.get(key, 0.0)
+                result['values'][key] = 1.0
+        if not assign_all and not maximize:
+            total += float(unassigned_penalty or 0.0) * sum(1 for t in tasks if assignment[t] is None)
+        result['objective'] = result['bound'] = total
+        for res in resources:
+            used = float(sum(1 for t in tasks if assignment[t] == res))
+            usage[res] = {'activity': used, 'slack': capacities.get(res, 1.0) - used, 'dual': 0.0}
+    result['assignment'] = assignment
+    # like the MIP: a resource no task may use has no capacity row
+    with_pairs = {key[1] for key in pairs}
+    result['capacity_usage'] = {res: info for res, info in usage.items() if res in with_pairs}
+    result['wall_time'] = time.monotonic() - start
     return result

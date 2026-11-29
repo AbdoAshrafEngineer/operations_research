@@ -10,3 +10,5 @@ from . import test_benefit_undo
 from . import test_ui
 from . import test_builder
 from . import test_field_insight
+from . import test_flow_and_repair
+from . import test_hardening

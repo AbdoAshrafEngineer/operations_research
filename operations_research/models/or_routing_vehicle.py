@@ -23,6 +23,25 @@ class OrRoutingVehicle(models.Model):
     _distance_positive = models.Constraint('CHECK(max_distance_km >= 0)',
                                            'Maximum distance cannot be negative.')
 
+    # A non-manager changing a limit or a vehicle changes the problem: see or.problem._or_config_changed
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records.problem_id._or_config_changed()
+        return records
+
+    def write(self, vals):
+        problems = self.problem_id
+        res = super().write(vals)
+        (problems | self.problem_id)._or_config_changed()
+        return res
+
+    def unlink(self):
+        problems = self.problem_id
+        res = super().unlink()
+        problems._or_config_changed()
+        return res
+
     @api.model
     def _selection_target_model(self):
         return [(model.model, model.name) for model in self.env['ir.model'].sudo().search(

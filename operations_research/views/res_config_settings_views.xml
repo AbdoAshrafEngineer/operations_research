@@ -14,7 +14,7 @@
                             <field name="or_time_limit"/>
                         </setting>
                         <setting id="or_num_workers" string="Default Solver Threads"
-                                 help="CPU threads used by integer solvers. Keep low on shared servers.">
+                                 help="CPU threads per solve. Scheduling finds much better plans with 4 or more; keep it below the number of CPU cores, as several solves can run at once.">
                             <field name="or_num_workers"/>
                         </setting>
                     </block>

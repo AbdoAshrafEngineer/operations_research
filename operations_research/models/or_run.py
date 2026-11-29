@@ -306,8 +306,12 @@ class OrRun(models.Model):
                 subtype_xmlid='mail.mt_comment',
                 author_id=self.env.ref('base.partner_root').id,
             )
-            if run.auto_apply and run.solver_status == 'optimal':
-                run._auto_apply()
+            if run.auto_apply and run.state == 'done':
+                refusal = run.problem_id._or_auto_apply_refusal(run)
+                if refusal:
+                    run.sudo().message_post(body=self.env._("Not applied automatically: %s", refusal))
+                else:
+                    run._auto_apply()
 
     def _auto_apply(self):
         self.ensure_one()
@@ -537,7 +541,8 @@ class OrRunConstraint(models.Model):
     def _compute_is_binding(self):
         for line in self:
             line.is_binding = abs(line.slack) <= 1e-6
-            line.usage_percent = (line.activity / line.rhs * 100.0) if line.rhs else 0.0
+            # a share of a limit only means something for a positive limit
+            line.usage_percent = (line.activity / line.rhs * 100.0) if line.rhs > 0 else 0.0
 
 
 class OrRunKpi(models.Model):

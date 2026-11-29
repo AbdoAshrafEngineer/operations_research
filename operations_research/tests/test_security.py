@@ -91,7 +91,7 @@ class TestRunSecurity(OrCase):
         self.assertTrue(problem.schedule_auto_apply, "a manager edit keeps the approval")
         problem.with_user(self.designer).write({'time_limit': 8})
         self.assertFalse(problem.schedule_auto_apply)
-        self.assertIn('Automatic apply was turned off', problem.message_ids[0].body)
+        self.assertIn('Automatic apply was turned off', ' '.join(str(b) for b in problem.message_ids.mapped('body')))
 
     def test_scheduled_auto_apply_still_works(self):
         items, problem = self.wyndor()

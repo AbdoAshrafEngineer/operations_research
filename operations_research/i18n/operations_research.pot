@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-29 01:01+0000\n"
-"PO-Revision-Date: 2026-11-29 01:01+0000\n"
+"POT-Creation-Date: 2026-11-29 15:05+0000\n"
+"PO-Revision-Date: 2026-11-29 15:05+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -28,6 +28,7 @@ msgid ""
 "* Build a Problem: six plain questions, every field pre-filled from your data\n"
 "* 19 ready-made templates (delivery routes, workshop plan, leads to teams, budgets...)\n"
 "* Check Setup: what is missing, in plain words, before you solve\n"
+"* See real values under every field you pick; mixed units and currencies are flagged\n"
 "* Linear / integer programs, assignment, scheduling within working hours (Gantt) and vehicle routing (map)\n"
 "* See the gain against the current plan, apply only the lines you choose, undo an apply\n"
 "* Review-then-apply with conflict detection, scenarios (what-if), sensitivity analysis\n"
@@ -141,8 +142,22 @@ msgstr ""
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"%(field)s holds whole numbers: choose the variable type 'Integer' (or 'Yes /"
+" No'), otherwise rounding the result could break your limits."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_run.py:0
 msgid "%(left)s result(s) not applied yet."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "%(limit)s: %(old)s → %(new)s%(unit)s"
 msgstr ""
 
 #. module: operations_research
@@ -227,6 +242,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "%s does two jobs at once"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "%s holds whole numbers, so the plan was solved in whole numbers."
 msgstr ""
 
 #. module: operations_research
@@ -716,7 +737,8 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__schedule_auto_apply
 msgid ""
-"Apply results automatically when the solver proves optimality and no record "
+"Apply results automatically when the plan is proven best (or within the "
+"accepted gap; delivery routes: as soon as a plan is found) and no record "
 "changed since solving. The 'Run As' user must be an Optimization Manager."
 msgstr ""
 
@@ -897,15 +919,24 @@ msgid "Benefit Summary"
 msgstr ""
 
 #. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__assign_goal
+msgid "Best Assignment Means"
+msgstr ""
+
+#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run__best_bound
 msgid "Best Bound"
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__assign_goal
 #: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__goal_sense
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__sched_goal
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_builder_view_form
 msgid "Best Means"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__sched_goal
+msgid "Best Schedule Means"
 msgstr ""
 
 #. module: operations_research
@@ -961,7 +992,9 @@ msgstr ""
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form
-msgid "CPU threads used by integer solvers. Keep low on shared servers."
+msgid ""
+"CPU threads per solve. Scheduling finds much better plans with 4 or more; "
+"keep it below the number of CPU cores, as several solves can run at once."
 msgstr ""
 
 #. module: operations_research
@@ -1460,7 +1493,16 @@ msgstr ""
 
 #. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__assign_unassigned_penalty
-msgid "Cost of leaving a record unassigned (when minimizing)."
+msgid ""
+"Cost of leaving a record unassigned (when minimizing). 0 = automatic: higher"
+" than any assignment, so records are left out only when no resource can take"
+" them."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "Costs were rounded to 6 decimals for the solver."
 msgstr ""
 
 #. module: operations_research
@@ -1936,6 +1978,12 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run__error_message
 msgid "Error Message"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "Even the best plan misses these deadlines: %s"
 msgstr ""
 
 #. module: operations_research
@@ -2729,6 +2777,15 @@ msgstr ""
 #. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"Leaving a record unassigned costs %(penalty)s, less than some assignments "
+"(up to %(cost)s): records may be left out on purpose. Set the Unassigned "
+"Penalty to 0 (automatic) to assign as many records as possible."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
 msgid "Left unassigned: %s"
 msgstr ""
 
@@ -2906,6 +2963,13 @@ msgstr ""
 #. module: operations_research
 #: model:or.template,app_name:operations_research.tpl_maintenance
 msgid "Maintenance"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__route_balance
+msgid ""
+"Make the longest route as short as possible first (each km of the longest "
+"route counts 100 times a km of the total), then the shortest total."
 msgstr ""
 
 #. module: operations_research
@@ -3214,11 +3278,6 @@ msgid "Next"
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__activity_calendar_event_id
-msgid "Next Activity Calendar Event"
-msgstr ""
-
-#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
@@ -3378,6 +3437,12 @@ msgstr ""
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_run_line_view_search
 msgid "Not Applied"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_run.py:0
+msgid "Not applied automatically: %s"
 msgstr ""
 
 #. module: operations_research
@@ -3561,6 +3626,14 @@ msgstr ""
 msgid ""
 "One row per machine. Purple = new times, gray = unchanged, red = late. Click"
 " a bar to open the job."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"One way to make the plan possible, changing the limits as little as "
+"possible: %s"
 msgstr ""
 
 #. module: operations_research
@@ -3915,11 +3988,6 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__sched_predecessor_field_id
 msgid "Predecessors Field"
-msgstr ""
-
-#. module: operations_research
-#: model:ir.model.fields,help:operations_research.field_or_problem__route_balance
-msgid "Prefer routes of similar length over the shortest total."
 msgstr ""
 
 #. module: operations_research
@@ -4504,6 +4572,15 @@ msgid "Scheduled"
 msgstr ""
 
 #. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"Scheduled runs now use the access rights of %(user)s, who changed the "
+"problem (they used the rights of %(previous)s). An Optimization Manager can "
+"choose another user again."
+msgstr ""
+
+#. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__schedule_user_id
 msgid ""
 "Scheduled runs read data with this user's access rights. Only an "
@@ -5054,6 +5131,14 @@ msgstr ""
 #. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid ""
+"The plan was not proven best in the time limit. Scheduling searches much "
+"better with 4 or more Solver Threads."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "The predecessors field must point to the same model (%s)."
 msgstr ""
 
@@ -5267,12 +5352,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/operations_research/models/or_field_insight.py:0
 msgid "Today: %s"
-msgstr ""
-
-#. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "Too many constraints to analyse infeasibility automatically."
 msgstr ""
 
 #. module: operations_research
@@ -5978,6 +6057,7 @@ msgstr ""
 #. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_field_insight.py:0
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
 msgid "hours"
 msgstr ""
 
@@ -6082,8 +6162,28 @@ msgstr ""
 
 #. module: operations_research
 #. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"the plan was not proven to be the best in the time limit (gap %(gap)s%%, "
+"accepted gap %(accepted)s%%). Raise the time limit or the accepted gap."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "the solver found no plan to apply (%s)."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
 #: code:addons/operations_research/models/or_problem_builder.py:0
 msgid "whole units only"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "working hours"
 msgstr ""
 
 #. module: operations_research

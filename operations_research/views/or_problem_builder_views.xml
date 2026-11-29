@@ -74,11 +74,11 @@
                         <field name="goal_path" widget="field_selector" options="{'model': 'model_name'}"/>
                     </group>
                     <group invisible="question != 'assignment'">
-                        <field name="assign_goal" widget="radio"/>
+                        <field name="assign_goal" widget="radio" string="Best Means"/>
                         <field name="res_cost_field_id" invisible="assign_goal != 'cost'" options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <group invisible="question != 'scheduling'">
-                        <field name="sched_goal" widget="radio"/>
+                        <field name="sched_goal" widget="radio" string="Best Means"/>
                         <field name="deadline_field_id" options="{'no_create': True, 'no_open': True}"/>
                     </group>
                     <group invisible="question != 'routing'">

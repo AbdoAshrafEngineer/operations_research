@@ -229,6 +229,9 @@ class OrProblem(models.Model):
             tasks, objective=self.sched_objective, deadline_mode=self.sched_deadline_mode,
             time_limit=kwargs['time_limit'], num_workers=kwargs['num_threads'],
             mip_gap=self.mip_gap / 100.0 if self.mip_gap else None)
+        if result['status'] == linear.FEASIBLE and kwargs['num_threads'] < 4:
+            log.append(self.env._("The plan was not proven best in the time limit. Scheduling searches "
+                                  "much better with 4 or more Solver Threads."))
         deadlines = {item['rec'].id: item['deadline_dt'] for item in raw}
         durations = {item['rec'].id: item['minutes'] for item in raw}
 
@@ -267,6 +270,9 @@ class OrProblem(models.Model):
         elif result['status'] == linear.INFEASIBLE and self.sched_deadline_mode == 'hard':
             log.append(self.env._("Hard deadlines cannot all be met. Switch deadlines to soft to see "
                                   "the best compromise."))
+            log += self._or_sched_explain_deadlines(tasks, raw, working_hours=axis is not None,
+                                                    time_limit=kwargs['time_limit'],
+                                                    num_workers=kwargs['num_threads'])
         kpis = self._or_sched_kpis(records, lines, origin, durations, deadlines) if lines else []
         objective_hours = result['objective'] / 60.0
         result.update({
@@ -278,6 +284,27 @@ class OrProblem(models.Model):
             'kpis': kpis,
         })
         return result
+
+    def _or_sched_explain_deadlines(self, tasks, raw, working_hours, time_limit, num_workers):
+        """Which deadlines the best plan misses, and by how much (hard deadlines were impossible).
+
+        Solves the same jobs with soft deadlines, minimising the total lateness (each job counts
+        the same), within the time limit.
+        """
+        names = {item['rec'].id: item['rec'].display_name for item in raw}
+        soft = [dict(task, weight=1.0) for task in tasks]
+        probe = scheduler.solve_schedule(soft, objective='tardiness', deadline_mode='soft',
+                                         time_limit=min(time_limit, 10), num_workers=num_workers,
+                                         tie_break=False)
+        if probe['status'] not in linear.SOLUTION_STATUSES:
+            return []
+        late = sorted(((minutes, key) for key, minutes in probe['lateness'].items() if minutes > 0),
+                      reverse=True)
+        if not late:
+            return []
+        unit = self.env._("working hours") if working_hours else self.env._("hours")
+        shown = ['%s (+%s %s)' % (names[key], round(minutes / 60.0, 2), unit) for minutes, key in late[:20]]
+        return [self.env._("Even the best plan misses these deadlines: %s", ', '.join(shown))]
 
     def _or_sched_kpis(self, records, lines, origin, durations, deadlines):
         """Compare with the dates the records have now (when they all have one)."""
