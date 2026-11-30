@@ -14,7 +14,8 @@ MAX_NAMES = 8
 
 def names(records_or_names):
     items = list(records_or_names)
-    shown = [item if isinstance(item, str) else item.display_name for item in items[:MAX_NAMES]]
+    shown = [item if isinstance(item, str) else item.env['or.problem']._or_record_label(item)
+             for item in items[:MAX_NAMES]]
     more = len(items) - len(shown)
     return ', '.join(shown) + (' (+%s)' % more if more > 0 else '')
 
@@ -233,7 +234,7 @@ class OrProblem(models.Model):
                             for rec in records}
             cycle = scheduler.find_cycle(predecessors)
             if cycle:
-                by_id = {rec.id: rec.display_name for rec in records}
+                by_id = {rec.id: self._or_record_label(rec) for rec in records}
                 checks.append((BLOCKER, _("Circular dependency between: %s",
                                           ' → '.join(by_id[key] for key in cycle))))
             outside = records.filtered(lambda rec: rec[self.sched_predecessor_field_id.name].filtered(
