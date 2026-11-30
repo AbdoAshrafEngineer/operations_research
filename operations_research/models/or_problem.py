@@ -692,7 +692,7 @@ class OrProblem(models.Model):
         for record in records:
             lb, ub = self._or_lp_bounds(record)
             if ub is not None and lb is not None and lb > ub + linear.EPS:
-                bad_bounds.append(record.display_name)
+                bad_bounds.append(self._or_record_label(record))
             variables.append({'key': record.id, 'lb': lb, 'ub': ub, 'type': var_type})
             objective[record.id] = self._or_path_num(record, self.objective_path, 0.0)
         if bad_bounds:
