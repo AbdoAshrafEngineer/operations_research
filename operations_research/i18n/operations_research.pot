@@ -142,14 +142,6 @@ msgstr ""
 
 #. module: operations_research
 #. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid ""
-"%(field)s holds whole numbers: choose the variable type 'Integer' (or 'Yes /"
-" No'), otherwise rounding the result could break your limits."
-msgstr ""
-
-#. module: operations_research
-#. odoo-python
 #: code:addons/operations_research/models/or_run.py:0
 msgid "%(left)s result(s) not applied yet."
 msgstr ""
@@ -463,12 +455,6 @@ msgid ""
 msgstr ""
 
 #. module: operations_research
-#. odoo-python
-#: code:addons/operations_research/models/or_problem.py:0
-msgid "A Yes/No decision field requires the variable type 'Yes / No (0-1)'."
-msgstr ""
-
-#. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem_constraint__coef_preview
 msgid "A few real records and the value this constraint reads on each."
 msgstr ""
@@ -579,13 +565,6 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__activity_type_icon
 msgid "Activity Type Icon"
-msgstr ""
-
-#. module: operations_research
-#: model:or.template,next_steps:operations_research.tpl_jobs_machines
-msgid ""
-"Add a number field \"Hours available\" on work centers and fill it.\n"
-"Work centers need a cost per hour."
 msgstr ""
 
 #. module: operations_research
@@ -1462,11 +1441,6 @@ msgid "Contacts"
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__continuous
-msgid "Continuous"
-msgstr ""
-
-#. module: operations_research
 #. odoo-javascript
 #: code:addons/operations_research/static/src/guide/or_guide_tours.js:0
 msgid ""
@@ -1805,17 +1779,7 @@ msgstr ""
 
 #. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.or_problem_view_form
-msgid "Decision"
-msgstr ""
-
-#. module: operations_research
-#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_view_form
 msgid "Decision & Goal"
-msgstr ""
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__var_field_id
-msgid "Decision Field"
 msgstr ""
 
 #. module: operations_research
@@ -2106,13 +2070,6 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem_builder__domain
 msgid "Filter"
-msgstr ""
-
-#. module: operations_research
-#: model:or.template,next_steps:operations_research.tpl_share_stock
-msgid ""
-"Filter the records to the one product that is short.\n"
-"Set the stock limit to the units you have."
 msgstr ""
 
 #. module: operations_research
@@ -2569,11 +2526,6 @@ msgid "Install the %s app."
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__integer
-msgid "Integer"
-msgstr ""
-
-#. module: operations_research
 #: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form
 msgid "Interrupted Runs"
 msgstr ""
@@ -2686,11 +2638,6 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run__kpi_improved
 msgid "Kpi Improved"
-msgstr ""
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__last_objective
-msgid "Last Objective"
 msgstr ""
 
 #. module: operations_research
@@ -3533,11 +3480,6 @@ msgid "OR-Tools Version"
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_run__objective_value
-msgid "Objective"
-msgstr ""
-
-#. module: operations_research
 #: model:ir.model.fields,help:operations_research.field_or_problem__objective_field_id
 msgid ""
 "Objective = sum over records of (this field x decision value). Leave empty "
@@ -3553,11 +3495,6 @@ msgstr ""
 #. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_preview
 msgid "Objective Preview"
-msgstr ""
-
-#. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_path
-msgid "Objective Value"
 msgstr ""
 
 #. module: operations_research
@@ -4219,12 +4156,6 @@ msgid "Records Filter"
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__model_id
-#: model:ir.model.fields,field_description:operations_research.field_or_problem_constraint__model_id
-msgid "Records Model"
-msgstr ""
-
-#. module: operations_research
 #. odoo-python
 #: code:addons/operations_research/models/or_problem.py:0
 msgid "Records assigned"
@@ -4664,13 +4595,6 @@ msgstr ""
 msgid ""
 "Set the truck capacity and link the truck to its driver.\n"
 "Suppliers need latitude and longitude."
-msgstr ""
-
-#. module: operations_research
-#: model:or.template,next_steps:operations_research.tpl_jobs_overflow
-msgid ""
-"Set the unassigned penalty above the cost of any job.\n"
-"Add and fill an \"Hours available\" field on work centers."
 msgstr ""
 
 #. module: operations_research
@@ -5531,11 +5455,6 @@ msgid "Values written by Apply."
 msgstr ""
 
 #. module: operations_research
-#: model:ir.model.fields,field_description:operations_research.field_or_problem__var_type
-msgid "Variable Type"
-msgstr ""
-
-#. module: operations_research
 #: model:ir.model.fields,field_description:operations_research.field_or_run_line__route_vehicle_id
 msgid "Vehicle"
 msgstr ""
@@ -5889,11 +5808,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/operations_research/models/or_field_insight.py:0
 msgid "Yes"
-msgstr ""
-
-#. module: operations_research
-#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__binary
-msgid "Yes / No (0-1)"
 msgstr ""
 
 #. module: operations_research
@@ -7020,4 +6934,302 @@ msgstr ""
 msgid ""
 "That is the whole path for 'Which route?': stops, location, load, depot, "
 "vans, goal, Check Setup, Solve, read the map, apply."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid ""
+"%(count)s record(s) count in another unit than their product (e.g. boxes): "
+"values per product unit and counts are converted to each record's unit: "
+"%(names)s"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_setup_check.py:0
+msgid ""
+"%(count)s stop(s) have a delivery window that closed before departure. Move "
+"the windows, choose an earlier departure, or allow skipping stops."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_field_insight.py:0
+msgid ""
+"%(what)s: amounts in %(currencies)s are converted to %(company)s at today's "
+"rate."
+msgstr ""
+
+#. module: operations_research
+#: model:or.template,next_steps:operations_research.tpl_jobs_machines
+msgid ""
+"Add a number field \"Minutes available\" on work centers and fill it (hours x 60): work order durations are in minutes.\n"
+"Work centers need a cost per hour."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_routing_vehicle__max_hours
+msgid "Back Within (h)"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__assign_cost_factor
+msgid "Cost Factor"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid ""
+"Each job stays inside one working period without a break, because Odoo "
+"computes %s from the start and end dates."
+msgstr ""
+
+#. module: operations_research
+#: model:or.template,next_steps:operations_research.tpl_share_stock
+msgid ""
+"Each product gets its own limit: the quantity on hand of that product.\n"
+"Filter the records to the products that are short."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_routing_vehicle__max_hours
+msgid ""
+"Hours after departure by which the vehicle must be back at the depot (end of"
+" shift). 0 = no limit."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_run__input_data
+#: model_terms:ir.ui.view,arch_db:operations_research.or_run_view_form
+msgid "Input Data"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_template.py:0
+msgid "Limit %s was skipped: its limit field is missing."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_routing.py:0
+msgid ""
+"More than %s places: straight-line distances were used instead of road "
+"distances."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__assign_cost_factor
+msgid ""
+"Multiplies every cost, e.g. 1/60 = 0.0166666667 when the record weight is in"
+" minutes and the resource cost is per hour."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid ""
+"Odoo computes %(field)s from the start and end dates, so a job cannot pause "
+"over a break (lunch, night, weekend). These jobs are longer than the longest"
+" working period of %(calendar)s (%(hours)s h): %(names)s. Split them, or "
+"plan around the clock."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_res_config_settings__or_route_osrm_url
+msgid ""
+"Optional OSRM server (e.g. https://osrm.example.com) giving real road "
+"distances and times. Stop coordinates are sent to this server when solving. "
+"Empty = straight lines x road factor."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form_routing
+msgid ""
+"Optional: an OSRM server you trust gives real road distances and driving "
+"times. Stop coordinates are sent to it when solving; if it cannot be "
+"reached, straight lines x road factor are used."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form_routing
+msgid "Road Distances"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_res_config_settings__or_route_osrm_url
+msgid "Road Distances Server"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_routing.py:0
+msgid "Road distances and driving times come from the road distances server."
+msgstr ""
+
+#. module: operations_research
+#: model:or.template,next_steps:operations_research.tpl_jobs_overflow
+msgid ""
+"Set the unassigned penalty above the cost of any job.\n"
+"Add and fill a \"Minutes available\" field on work centers (hours x 60): work order durations are in minutes."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"Several sets of shadow prices fit this plan equally well; the ones shown are"
+" one valid set. Read them as a guide, not as exact prices."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid ""
+"Solved with %s threads: running it again may give a different plan of the "
+"same quality."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_routing.py:0
+msgid ""
+"The delivery window was already closed at departure for: %s. Move the "
+"window, choose an earlier departure, or allow skipping stops."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_routing.py:0
+msgid ""
+"The road distances server could not be used (%s): straight-line distances "
+"were used instead."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.constraint,message:operations_research.constraint_or_routing_vehicle_hours_positive
+msgid "The shift length cannot be negative."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_routing.py:0
+msgid ""
+"The skip penalty must be more than 0 km: otherwise skipping every stop costs"
+" nothing and the plan would serve no one."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem_scheduling.py:0
+msgid "Time off and working hours of %(count)s %(field)s were respected."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_run_view_form
+msgid "What the solver read for this run, kept to explain the result later."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_run__input_data
+msgid ""
+"What the solver read when this run was solved (values, limits, durations, "
+"stops...), so the result can be explained later even if the records changed."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.res_config_settings_view_form_routing
+msgid "https://osrm.example.com"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_run.py:0
+msgid "… (cut: the input is too large to keep whole)"
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid ""
+"%(field)s holds whole numbers: choose the kind of number 'Whole Numbers' (or"
+" 'Yes / No'), otherwise rounding the result could break your limits."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_run_view_form
+msgid ""
+"<i class=\"fa fa-check me-1\" title=\"Nothing to change\"/>\n"
+"                    Your records already match this plan: nothing to apply."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_run_view_form
+msgid ""
+"<i class=\"fa fa-hand-o-right me-1\" title=\"Next step\"/>\n"
+"                    Next: review the proposed changes in <strong>Results</strong>. A manager then clicks\n"
+"                    <strong>Apply</strong> to write them into the records, or <strong>Choose What to Apply</strong>."
+msgstr ""
+
+#. module: operations_research
+#: model_terms:ir.ui.view,arch_db:operations_research.or_problem_view_form
+msgid ""
+"<i class=\"fa fa-lightbulb-o me-1\" title=\"Next step\"/>\n"
+"                    Next: <strong>Check Setup</strong> to see what is missing, then <strong>Solve</strong>.\n"
+"                    Your records do not change until a manager applies the result."
+msgstr ""
+
+#. module: operations_research
+#. odoo-python
+#: code:addons/operations_research/models/or_problem.py:0
+msgid "A Yes/No field needs the kind of number 'Yes / No'."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__continuous
+msgid "Decimals"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,help:operations_research.field_or_problem__var_type
+msgid ""
+"Decimals for kilos or hours, whole numbers for pieces or people, Yes / No to"
+" pick or skip."
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_run__objective_value
+msgid "Goal Value"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__var_type
+msgid "Kind of Number"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__last_objective
+msgid "Last Goal Value"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__var_field_id
+msgid "Odoo Fills In"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields,field_description:operations_research.field_or_problem__objective_path
+msgid "Value of One Unit"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__integer
+msgid "Whole Numbers"
+msgstr ""
+
+#. module: operations_research
+#: model:ir.model.fields.selection,name:operations_research.selection__or_problem__var_type__binary
+msgid "Yes / No"
 msgstr ""

@@ -1,3 +1,4 @@
+import json
 import logging
 from datetime import timedelta
 
@@ -56,7 +57,7 @@ class OrRun(models.Model):
     has_solution = fields.Boolean(compute='_compute_has_solution', store=True)
     solver_name = fields.Char(readonly=True)
     solver_version = fields.Char(string='OR-Tools Version', readonly=True)
-    objective_value = fields.Float(string='Objective', readonly=True, aggregator='avg')
+    objective_value = fields.Float(string='Goal Value', readonly=True, aggregator='avg')
     best_bound = fields.Float(readonly=True)
     gap = fields.Float(string='Gap (%)', readonly=True, aggregator='max')
     solve_time = fields.Float(string='Solve Time (s)', readonly=True, aggregator='avg')
@@ -64,6 +65,10 @@ class OrRun(models.Model):
     num_constraints = fields.Integer(readonly=True, aggregator='max')
     has_sensitivity = fields.Boolean(readonly=True)
     log = fields.Text(readonly=True)
+    input_data = fields.Text(
+        string='Input Data', readonly=True, copy=False,
+        help="What the solver read when this run was solved (values, limits, durations, stops...), "
+             "so the result can be explained later even if the records changed.")
     error_message = fields.Text(readonly=True)
     config_signature = fields.Char(readonly=True, copy=False)
     auto_apply = fields.Boolean(readonly=True)
@@ -249,8 +254,9 @@ class OrRun(models.Model):
                 'solver_status': False,
                 'conflict_ids': [fields.Command.clear()],
             })
+            # only the run's company: records of other companies the user may see are left out
             problem = run.problem_id.with_user(run.user_id).with_context(
-                lang=run.user_id.lang or self.env.lang).with_company(run.company_id)
+                lang=run.user_id.lang or self.env.lang, allowed_company_ids=[run.company_id.id])
             try:
                 with self.env.cr.savepoint():
                     result = problem._or_solve(run)
@@ -285,12 +291,24 @@ class OrRun(models.Model):
             'date_done': fields.Datetime.now(),
             'config_signature': problem._or_config_signature(),
             'conflict_ids': [fields.Command.set(result.get('conflict_ids', []))],
+            'input_data': self._or_input_text(result.get('inputs')),
         })
         self.env['or.run.line'].create([dict(vals, run_id=self.id) for vals in result.get('lines', [])])
         self.env['or.run.constraint'].create([
             dict(vals, run_id=self.id) for vals in result.get('constraint_lines', [])])
         self.env['or.run.kpi'].create([
             dict(vals, run_id=self.id, sequence=i) for i, vals in enumerate(result.get('kpis', []))])
+
+    MAX_INPUT_CHARS = 5_000_000
+
+    def _or_input_text(self, inputs):
+        """Readable JSON of the solver input (cut when huge, so a run stays light)."""
+        if not inputs:
+            return False
+        text = json.dumps(inputs, indent=1, ensure_ascii=False, sort_keys=True, default=str)
+        if len(text) > self.MAX_INPUT_CHARS:
+            return text[:self.MAX_INPUT_CHARS] + '\n' + self.env._("… (cut: the input is too large to keep whole)")
+        return text
 
     def _notify_finished(self):
         for run in self.filtered(lambda r: r.trigger == 'scheduled' or r.date_queued):

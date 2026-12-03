@@ -65,7 +65,8 @@ def _scaled_weight(weight, factor):
 
 
 def solve_schedule(tasks, objective='makespan', deadline_mode='soft', time_limit=30,
-                   num_workers=1, mip_gap=None, tie_break=True):
+                   num_workers=1, mip_gap=None, tie_break=True, segments=None, blocked=None,
+                   horizon=None):
     """Schedule tasks on disjunctive resources.
 
     :param tasks: list of dicts with ``key``, ``duration`` (int minutes >= 0),
@@ -78,6 +79,13 @@ def solve_schedule(tasks, objective='makespan', deadline_mode='soft', time_limit
     :param tie_break: after the main goal, use the remaining time to start every task as
         early as possible without worsening the main goal (otherwise tasks that do not
         affect the makespan/lateness may be placed anywhere).
+    :param segments: optional list of ``(start, end)`` periods (e.g. working periods on the
+        working-minute axis). A task with ``whole`` true must fit inside one of them: it never
+        pauses over a break.
+    :param blocked: optional ``{resource: [(start, end)]}`` times when that resource cannot work
+        (time off, hours outside its own calendar): its tasks never overlap them.
+    :param horizon: optional last usable minute (e.g. the end of the working calendar); by default
+        a bound where every task surely fits.
     :return: dict with ``status``, ``objective`` (minutes), ``starts``, ``ends``,
         ``lateness`` (minutes late per task), ``wall_time``, ``bound``.
     """
@@ -90,7 +98,17 @@ def solve_schedule(tasks, objective='makespan', deadline_mode='soft', time_limit
     durations = sum(t['duration'] for t in tasks)
     max_release = max((t['release'] for t in tasks), default=0)
     max_deadline = max((t['deadline'] for t in tasks if t['deadline'] is not None), default=0)
-    horizon = max(max_release + durations, max_deadline) + 1
+    whole = bool(segments) and any(t.get('whole') for t in tasks)
+    # jobs that may not pause can leave a gap before each break: at most their own length
+    blocked = {resource: spans for resource, spans in (blocked or {}).items()
+               if any(t['resource'] == resource for t in tasks)}
+    # every task fits one after another after the last release and the last blocked time
+    last_blocked = max((e for spans in blocked.values() for _s, e in spans), default=0)
+    if horizon is None:
+        horizon = max(max(max_release, last_blocked) + durations * (2 if whole else 1), max_deadline) + 1
+    if whole:
+        seg_starts = [int(s) for s, _e in segments]
+        seg_ends = [int(e) for _s, e in segments]
     starts, ends, intervals = {}, {}, {}
     for task in tasks:
         key = task['key']
@@ -98,12 +116,27 @@ def solve_schedule(tasks, objective='makespan', deadline_mode='soft', time_limit
         end = model.NewIntVar(0, horizon, 'e_%s' % len(ends))
         interval = model.NewIntervalVar(start, task['duration'], end, 'i_%s' % len(intervals))
         starts[key], ends[key], intervals[key] = start, end, interval
+        if whole and task.get('whole'):
+            # pick one period: the task starts and ends inside it
+            period = model.NewIntVar(0, len(segments) - 1, 'p_%s' % len(starts))
+            low = model.NewIntVar(min(seg_starts), max(seg_starts), 'pl_%s' % len(starts))
+            high = model.NewIntVar(min(seg_ends), max(seg_ends), 'ph_%s' % len(starts))
+            model.AddElement(period, seg_starts, low)
+            model.AddElement(period, seg_ends, high)
+            model.Add(start >= low)
+            model.Add(end <= high)
         if deadline_mode == 'hard' and task['deadline'] is not None:
             model.Add(end <= task['deadline'])
     by_resource = {}
     for task in tasks:
         if task['resource'] is not None:
             by_resource.setdefault(task['resource'], []).append(intervals[task['key']])
+    for resource, spans in blocked.items():
+        for s_min, e_min in spans:
+            s_min, e_min = max(0, int(s_min)), min(int(e_min), horizon)
+            if e_min > s_min:
+                by_resource.setdefault(resource, []).append(
+                    model.NewFixedSizeIntervalVar(s_min, e_min - s_min, 'b_%s' % s_min))
     for group in by_resource.values():
         if len(group) > 1:
             model.AddNoOverlap(group)
@@ -158,8 +191,12 @@ def solve_schedule(tasks, objective='makespan', deadline_mode='soft', time_limit
     best = int(round(solver.ObjectiveValue()))
     result['objective'] = best / scale
     result['bound'] = solver.BestObjectiveBound() / scale
-    if status == 'feasible' and result['objective']:
-        result['gap'] = abs(result['objective'] - result['bound']) / abs(result['objective'])
+    gap = abs(result['objective'] - result['bound']) / abs(result['objective']) if result['objective'] else 0.0
+    if status == 'optimal' and mip_gap and gap > 1e-6:
+        # stopped at the accepted gap: good enough, but not proven best
+        result['status'] = status = 'feasible'
+    if status == 'feasible':
+        result['gap'] = gap
     values = {key: (solver.Value(starts[key]), solver.Value(ends[key])) for key in starts}
 
     if second_phase:

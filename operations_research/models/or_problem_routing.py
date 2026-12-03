@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 from ..tools import linear
 
@@ -72,6 +72,14 @@ class OrProblem(models.Model):
                                               'The average speed must be positive.')
     _route_factor_valid = models.Constraint('CHECK(route_road_factor IS NULL OR route_road_factor >= 1)',
                                             'The road factor must be at least 1.')
+
+    @api.constrains('route_allow_drop', 'route_drop_penalty_km')
+    def _check_route_drop_penalty(self):
+        for problem in self:
+            if problem.route_allow_drop and problem.route_drop_penalty_km <= 0:
+                raise ValidationError(self.env._(
+                    "The skip penalty must be more than 0 km: otherwise skipping every stop costs nothing "
+                    "and the plan would serve no one."))
 
     def _or_model_field_names(self):
         return super()._or_model_field_names() + [
@@ -222,18 +230,28 @@ class OrProblem(models.Model):
                 ', '.join(missing[:10])))
         names = {rec.id: rec.display_name for rec in records}
         self._or_route_check_stops(stops, vehicles, names, log)
-        vehicle_data = [{'key': v.id, 'capacity': v.capacity,
-                         'max_distance_m': int(v.max_distance_km * 1000)} for v in vehicles]
+        # a stop whose delivery window closed before departure can never be served
+        closed = [s['key'] for s in stops if s['tw_end'] is not None and s['tw_end'] < 0]
+        if closed and not self.route_allow_drop:
+            raise UserError(self.env._(
+                "The delivery window was already closed at departure for: %s. Move the window, choose an "
+                "earlier departure, or allow skipping stops.", ', '.join(names[key] for key in closed[:10])))
+        stops = [s for s in stops if s['key'] not in closed]
+        vehicle_data = [{'key': v.id, 'capacity': v.capacity, 'max_distance_m': int(v.max_distance_km * 1000),
+                         'max_time_s': int(v.max_hours * 3600)} for v in vehicles]
+        home = (depot.partner_latitude, depot.partner_longitude)
+        matrices = self._or_route_road_matrices([home] + [(s['lat'], s['lng']) for s in stops], log)
         result = routing.solve_vrp(
             (depot.partner_latitude, depot.partner_longitude), stops, vehicle_data,
             road_factor=self.route_road_factor or 1.3, speed_kmh=self.route_speed_kmh or 40.0,
             allow_drop=self.route_allow_drop, drop_penalty=int(self.route_drop_penalty_km * 1000),
             balance=self.route_balance, time_limit=self._or_effective_time_limit(),
-            use_time=bool(self.route_eta_field_id))
+            use_time=bool(self.route_eta_field_id), matrices=matrices)
         snapshot = self._or_snapshot_routing(records)
         by_id = {rec.id: rec for rec in records}
         lines = []
         if result['status'] in linear.SOLUTION_STATUSES:
+            result['dropped'] = result['dropped'] + closed
             vehicle_by_id = {v.id: v for v in vehicles}
             for vehicle_id, route in result['routes'].items():
                 vehicle = vehicle_by_id[vehicle_id]
@@ -261,18 +279,61 @@ class OrProblem(models.Model):
                     (depot.partner_latitude, depot.partner_longitude), stops, vehicle_data,
                     road_factor=self.route_road_factor or 1.3, speed_kmh=self.route_speed_kmh or 40.0,
                     allow_drop=True, drop_penalty=routing.BIG, balance=False,
-                    time_limit=min(self._or_effective_time_limit(), 10), use_time=bool(self.route_eta_field_id))
+                    time_limit=min(self._or_effective_time_limit(), 10), use_time=bool(self.route_eta_field_id),
+                    matrices=matrices)
                 if probe['dropped']:
                     log.append(self.env._("These stops cannot fit: %s",
                                           ', '.join(by_id[r].display_name for r in probe['dropped'][:20])))
         kpis = []
         if lines:
-            kpis = self._or_route_kpis(records, stops, vehicles, depot, result)
+            kpis = self._or_route_kpis(records, stops, vehicles, depot, result, matrices)
         result.update({'lines': lines, 'constraint_lines': [], 'log': log,
-                       'departure': departure, 'kpis': kpis})
+                       'departure': departure, 'kpis': kpis,
+                       'inputs': {
+                           'departure': departure, 'depot': [depot.partner_latitude, depot.partner_longitude],
+                           'speed_kmh': self.route_speed_kmh, 'road_factor': self.route_road_factor,
+                           'skip_allowed': self.route_allow_drop, 'skip_penalty_km': self.route_drop_penalty_km,
+                           'vehicles': [dict(data, name=v.name) for data, v in zip(vehicle_data, vehicles)],
+                           'stops': [dict(stop, name=names[stop['key']]) for stop in stops],
+                           'closed_window_stops': closed,
+                           'road_distances': bool(matrices),
+                       }})
         return result
 
-    def _or_route_kpis(self, records, stops, vehicles, depot, result):
+    OSRM_MAX_POINTS = 100  # default table size of an OSRM server
+
+    def _or_route_road_matrices(self, points, log):
+        """Road distances (m) and driving times (s) from the OSRM server set in Settings, or None.
+
+        Only used when an administrator set a server; any problem falls back to straight lines.
+        """
+        url = self.env['ir.config_parameter'].sudo().get_str('operations_research.osrm_url').strip()
+        if not url:
+            return None
+        if len(points) > self.OSRM_MAX_POINTS:
+            log.append(self.env._("More than %s places: straight-line distances were used instead of road "
+                                  "distances.", self.OSRM_MAX_POINTS - 1))
+            return None
+        try:
+            import requests  # noqa: PLC0415 - only needed when a road server is set
+            coords = ';'.join('%.6f,%.6f' % (lng, lat) for lat, lng in points)
+            response = requests.get('%s/table/v1/driving/%s' % (url.rstrip('/'), coords),
+                                    params={'annotations': 'distance,duration'}, timeout=20)
+            response.raise_for_status()
+            data = response.json()
+            if data.get('code') != 'Ok':
+                raise ValueError(data.get('message') or data.get('code'))
+            far = routing.BIG // max(len(points), 1)
+            dist = [[int(round(v)) if v is not None else far for v in row] for row in data['distances']]
+            dur = [[int(round(v)) if v is not None else far for v in row] for row in data['durations']]
+        except Exception as e:  # noqa: BLE001 - never fail a plan because of the road server
+            log.append(self.env._("The road distances server could not be used (%s): straight-line distances "
+                                  "were used instead.", e))
+            return None
+        log.append(self.env._("Road distances and driving times come from the road distances server."))
+        return dist, dur
+
+    def _or_route_kpis(self, records, stops, vehicles, depot, result, matrices=None):
         """Kilometres of the routes the records have now (vehicle + stop order) vs the proposal."""
         _ = self.env._
         served_after = sum(len(route) for route in result['routes'].values())
@@ -292,9 +353,15 @@ class OrProblem(models.Model):
                     current.setdefault(vehicle.id, []).append((order, rec.id))
             factor = self.route_road_factor or 1.3
             home = (depot.partner_latitude, depot.partner_longitude)
+            index = {stop['key']: i for i, stop in enumerate(stops, 1)}  # 0 = depot, as in the solver
             for stops_of_vehicle in current.values():
-                path = [home] + [location[key] for _order, key in sorted(stops_of_vehicle)] + [home]
-                before_km += sum(routing.haversine_km(*a, *b) * factor for a, b in zip(path, path[1:]))
+                keys = [key for _order, key in sorted(stops_of_vehicle)]
+                if matrices:
+                    path = [0] + [index[key] for key in keys] + [0]
+                    before_km += sum(matrices[0][a][b] for a, b in zip(path, path[1:])) / 1000.0
+                else:
+                    path = [home] + [location[key] for key in keys] + [home]
+                    before_km += sum(routing.haversine_km(*a, *b) * factor for a, b in zip(path, path[1:]))
                 served_before += len(stops_of_vehicle)
             comparable = served_before > 0 and served_before >= served_after
             kpis.append(self._or_kpi(_("Stops served"), served_before, served_after, better='higher'))
@@ -308,7 +375,7 @@ class OrProblem(models.Model):
             'sequence': sequence,
             'res_model': self.model_name,
             'res_id': rec.id,
-            'res_name': rec.display_name,
+            'res_name': self._or_record_label(rec),
             'route_vehicle_id': vehicle.id if vehicle else False,
             'assigned_name': vehicle.name if vehicle else False,
             'assigned_res_id': vehicle.target_ref.id if vehicle and vehicle.target_ref else 0,
@@ -343,15 +410,14 @@ class OrProblem(models.Model):
 
     def _or_apply_routing(self, run, lines):
         Model = self._or_get_model()
+        values = {}
         for line in lines:
             if line.route_dropped:
+                # A skipped stop keeps its date and stop number (erasing a date can also be refused,
+                # e.g. the scheduled date of a transfer): only the vehicle is taken off.
                 vals = {}
                 if self.route_vehicle_field_id and not Model._fields[self.route_vehicle_field_id.name].required:
                     vals[self.route_vehicle_field_id.name] = False
-                if self.route_sequence_field_id:
-                    vals[self.route_sequence_field_id.name] = 0
-                if self.route_eta_field_id:
-                    vals[self.route_eta_field_id.name] = False
             else:
                 vals = {}
                 if self.route_vehicle_field_id:
@@ -360,5 +426,5 @@ class OrProblem(models.Model):
                     vals[self.route_sequence_field_id.name] = int(line.value)
                 if self.route_eta_field_id:
                     vals[self.route_eta_field_id.name] = line.route_eta
-            if vals:
-                Model.browse(line.res_id).write(vals)
+            values[line.res_id] = vals
+        self._or_write_grouped(Model, values)

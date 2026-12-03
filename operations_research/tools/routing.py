@@ -36,18 +36,21 @@ def build_matrices(points, road_factor=1.3, speed_kmh=40.0):
 
 
 def solve_vrp(depot, stops, vehicles, road_factor=1.3, speed_kmh=40.0, allow_drop=False,
-              drop_penalty=0, balance=False, time_limit=30, use_time=False):
+              drop_penalty=0, balance=False, time_limit=30, use_time=False, matrices=None):
     """Capacitated VRP with optional time windows and distance limits.
 
     :param depot: ``(lat, lng)``
     :param stops: list of dicts ``key, lat, lng, demand, service (s), tw_start (s|None), tw_end (s|None)``
-    :param vehicles: list of dicts ``key, capacity (0 = unlimited), max_distance_m (0 = unlimited)``
+    :param vehicles: list of dicts ``key, capacity (0 = unlimited), max_distance_m (0 = unlimited)``,
+        optional ``max_time_s``: back at the depot within this many seconds (0 = no limit)
+    :param matrices: optional ``(distance m, time s)`` integer matrices over depot + stops (e.g. road
+        distances); default straight lines x ``road_factor`` at ``speed_kmh``
     :return: dict with ``status``, ``objective`` (km), ``routes`` {vehicle_key: [stop keys]},
         ``eta`` {stop key: seconds}, ``dropped`` [keys], ``vehicle_km`` {vehicle_key: km}.
     """
     t0 = time.monotonic()
     points = [depot] + [(s['lat'], s['lng']) for s in stops]
-    dist, dur = build_matrices(points, road_factor, speed_kmh)
+    dist, dur = matrices if matrices else build_matrices(points, road_factor, speed_kmh)
     service = [0] + [int(s.get('service') or 0) for s in stops]
     manager = pywrapcp.RoutingIndexManager(len(points), len(vehicles), 0)
     routing = pywrapcp.RoutingModel(manager)
@@ -72,7 +75,8 @@ def solve_vrp(depot, stops, vehicles, road_factor=1.3, speed_kmh=40.0, allow_dro
         routing.AddDimensionWithVehicleCapacity(dem_idx, 0, caps, True, 'Capacity')
 
     windows = any(s.get('tw_start') is not None or s.get('tw_end') is not None for s in stops)
-    if use_time or windows or any(service):
+    shifts = [int(v.get('max_time_s') or 0) for v in vehicles]
+    if use_time or windows or any(service) or any(shifts):
         horizon = max([s['tw_end'] for s in stops if s.get('tw_end') is not None] + [0])
         horizon = max(horizon, sum(service) + sum(max(row) for row in dur)) + 1
 
@@ -91,6 +95,9 @@ def solve_vrp(depot, stops, vehicles, road_factor=1.3, speed_kmh=40.0, allow_dro
             time_dim.CumulVar(index).SetRange(start, max(0, end))
         for v in range(len(vehicles)):
             time_dim.CumulVar(routing.Start(v)).SetRange(0, 0)
+            if shifts[v]:
+                # end of shift: back at the depot in time
+                time_dim.CumulVar(routing.End(v)).SetMax(min(shifts[v], horizon))
     else:
         time_dim = None
 

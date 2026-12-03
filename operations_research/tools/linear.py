@@ -15,6 +15,9 @@ except ImportError:  # pragma: no cover - checked at install via external_depend
     pywraplp = None
 
 EPS = 1e-7
+# a MIP stopped at the accepted gap is reported "optimal" by the solver; above this real gap we
+# say "feasible (not proven best)" and show the gap instead
+GAP_TOLERANCE = 1e-6
 
 
 def ortools_version():
@@ -163,7 +166,11 @@ def solve_linear(variables, objective, constraints, maximize=True, time_limit=30
     if is_mip:
         result['bound'] = obj.BestBound()
         denom = max(abs(result['objective']), EPS)
-        result['gap'] = abs(result['bound'] - result['objective']) / denom if status == FEASIBLE else 0.0
+        gap = abs(result['bound'] - result['objective']) / denom
+        if status == OPTIMAL and mip_gap and gap > GAP_TOLERANCE:
+            # the search stopped at the accepted gap: good enough, but not proven best
+            result['status'] = status = FEASIBLE
+        result['gap'] = gap if status == FEASIBLE else 0.0
     else:
         result['bound'] = result['objective']
 
@@ -194,7 +201,25 @@ def solve_linear(variables, objective, constraints, maximize=True, time_limit=30
     if sensitivity:
         for key, var in mp_vars.items():
             result['reduced_costs'][key] = var.reduced_cost()
+        result['degenerate'] = is_degenerate(variables, result['values'], result['constraints'])
     return result
+
+
+def is_degenerate(variables, values, constraints):
+    """True when more limits and bounds are tight than there are variables.
+
+    Then the plan sits on a corner where several sets of shadow prices are equally valid, so the
+    ones shown are one valid set, not the only one.
+    """
+    tight = 0
+    for var in variables:
+        value = values.get(var['key'], 0.0)
+        lb, ub = (0.0, 1.0) if var['type'] == 'binary' else (var.get('lb'), var.get('ub'))
+        if (_finite(lb) and abs(value - lb) <= 1e-7 * max(1.0, abs(lb))) or (
+                _finite(ub) and abs(value - ub) <= 1e-7 * max(1.0, abs(ub))):
+            tight += 1
+    tight += sum(1 for info in constraints.values() if abs(info['slack']) <= 1e-7)
+    return tight > len(variables)
 
 
 def elastic_repair(variables, constraints, time_limit=30, num_threads=1):

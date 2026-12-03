@@ -79,6 +79,17 @@
                     <span invisible="solver_status != 'unbounded'">The goal can grow without limit: add a maximum or a constraint.</span>
                     <span invisible="solver_status != 'not_solved'">No solution was found within the time limit: raise the time limit.</span>
                 </div>
+                <div class="alert alert-light border mb-0" role="status"
+                     invisible="state != 'done' or not has_solution or not changed_count">
+                    <i class="fa fa-hand-o-right me-1" title="Next step"/>
+                    Next: review the proposed changes in <strong>Results</strong>. A manager then clicks
+                    <strong>Apply</strong> to write them into the records, or <strong>Choose What to Apply</strong>.
+                </div>
+                <div class="alert alert-light border mb-0" role="status"
+                     invisible="state != 'done' or not has_solution or changed_count">
+                    <i class="fa fa-check me-1" title="Nothing to change"/>
+                    Your records already match this plan: nothing to apply.
+                </div>
                 <field name="kpi_improved" invisible="1"/>
                 <div class="alert alert-success mb-0 fs-5" role="status" invisible="not kpi_headline or not kpi_improved">
                     <i class="fa fa-line-chart me-2" title="Benefit"/><field name="kpi_headline" class="d-inline"/>
@@ -109,7 +120,7 @@
                                    decoration-danger="solver_status in ('infeasible', 'unbounded', 'abnormal', 'model_invalid')"
                                    decoration-warning="solver_status == 'not_solved'"/>
                             <field name="objective_value" invisible="not has_solution"/>
-                            <field name="gap" invisible="not has_solution"/>
+                            <field name="gap" invisible="not has_solution or solver_status == 'optimal'"/>
                             <field name="solve_time"/>
                         </group>
                         <group>
@@ -145,18 +156,18 @@
                         <page string="Results" name="results" invisible="not line_count">
                             <field name="line_ids">
                                 <list decoration-bf="changed" decoration-muted="not changed">
-                                    <field name="res_name"/>
-                                    <field name="value_before" column_invisible="parent.problem_type != 'lp'"/>
-                                    <field name="value" column_invisible="parent.problem_type != 'lp'"/>
-                                    <field name="delta" column_invisible="parent.problem_type != 'lp'"
+                                    <field name="res_name" width="[240]"/>
+                                    <field name="value_before" width="150px" column_invisible="parent.problem_type != 'lp'"/>
+                                    <field name="value" width="150px" column_invisible="parent.problem_type != 'lp'"/>
+                                    <field name="delta" width="150px" column_invisible="parent.problem_type != 'lp'"
                                            decoration-success="delta &gt; 0" decoration-danger="delta &lt; 0"/>
-                                    <field name="assigned_before_name" column_invisible="parent.problem_type not in ('assignment', 'routing')"/>
-                                    <field name="assigned_name" column_invisible="parent.problem_type not in ('assignment', 'scheduling')"/>
-                                    <field name="objective_coef" optional="hide"/>
-                                    <field name="reduced_cost" column_invisible="not parent.has_sensitivity" optional="show"/>
+                                    <field name="assigned_before_name" width="150px" column_invisible="parent.problem_type not in ('assignment', 'routing')"/>
+                                    <field name="assigned_name" width="150px" column_invisible="parent.problem_type not in ('assignment', 'scheduling')"/>
+                                    <field name="objective_coef" width="150px" optional="hide"/>
+                                    <field name="reduced_cost" width="150px" column_invisible="not parent.has_sensitivity" optional="show"/>
                                     <field name="changed" column_invisible="1"/>
-                                    <field name="applied" optional="show" widget="boolean_toggle" readonly="1"/>
-                                    <button name="action_open_record" type="object" icon="fa-external-link"
+                                    <field name="applied" width="100px" optional="show" widget="boolean_toggle" readonly="1"/>
+                                    <button name="action_open_record" type="object" icon="fa-external-link" width="40px"
                                             title="Open record"/>
                                 </list>
                             </field>
@@ -198,6 +209,11 @@
                                 </group>
                             </group>
                             <field name="log" nolabel="1" class="o_or_log"/>
+                        </page>
+                        <page string="Input Data" name="input_data" invisible="not input_data"
+                              groups="base.group_no_one">
+                            <p class="text-muted">What the solver read for this run, kept to explain the result later.</p>
+                            <field name="input_data" nolabel="1" class="o_or_log"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -248,26 +264,26 @@
         <field name="model">or.run.line</field>
         <field name="arch" type="xml">
             <list string="Results" create="0" edit="0" decoration-muted="applied">
-                <field name="run_id" column_invisible="context.get('or_problem_type')"/>
-                <field name="res_name"/>
-                <field name="value_before" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
-                <field name="value" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
-                <field name="delta" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
-                <field name="assigned_before_name" optional="show"
+                <field name="run_id" width="150px" column_invisible="context.get('or_problem_type')"/>
+                <field name="res_name" width="[240]"/>
+                <field name="value_before" width="150px" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
+                <field name="value" width="150px" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
+                <field name="delta" width="150px" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
+                <field name="assigned_before_name" width="150px" optional="show"
                        column_invisible="context.get('or_problem_type') not in (False, 'assignment', 'routing')"/>
-                <field name="assigned_name" optional="show"
+                <field name="assigned_name" width="150px" optional="show"
                        column_invisible="context.get('or_problem_type') == 'lp'"/>
-                <field name="sched_start_before" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
-                <field name="sched_start" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
-                <field name="sched_end" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
-                <field name="sched_late_minutes" column_invisible="context.get('or_problem_type') != 'scheduling'"
+                <field name="sched_start_before" width="150px" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
+                <field name="sched_start" width="150px" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
+                <field name="sched_end" width="150px" column_invisible="context.get('or_problem_type') != 'scheduling'"/>
+                <field name="sched_late_minutes" width="150px" column_invisible="context.get('or_problem_type') != 'scheduling'"
                        decoration-danger="sched_late_minutes &gt; 0"/>
-                <field name="sequence" string="Stop #" column_invisible="context.get('or_problem_type') != 'routing'"/>
-                <field name="route_eta" column_invisible="context.get('or_problem_type') != 'routing'"/>
-                <field name="route_dropped" column_invisible="context.get('or_problem_type') != 'routing'"/>
-                <field name="reduced_cost" optional="hide" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
-                <field name="applied" optional="show"/>
-                <button name="action_open_record" type="object" icon="fa-external-link" title="Open record"/>
+                <field name="sequence" width="90px" string="Stop #" column_invisible="context.get('or_problem_type') != 'routing'"/>
+                <field name="route_eta" width="150px" column_invisible="context.get('or_problem_type') != 'routing'"/>
+                <field name="route_dropped" width="100px" column_invisible="context.get('or_problem_type') != 'routing'"/>
+                <field name="reduced_cost" width="150px" optional="hide" column_invisible="context.get('or_problem_type') not in (False, 'lp')"/>
+                <field name="applied" width="100px" optional="show"/>
+                <button name="action_open_record" type="object" icon="fa-external-link" width="40px" title="Open record"/>
             </list>
         </field>
     </record>

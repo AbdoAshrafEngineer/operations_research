@@ -86,8 +86,8 @@ Keep only the RFQs of this period in the records filter.</field>
         <field name="app_name">Sales</field>
         <field name="model_name">sale.order.line</field>
         <field name="summary">Decides how many units each quotation line gets, up to what the customer asked. Goal: the highest revenue. Limit: the units in stock.</field>
-        <field name="next_steps">Filter the records to the one product that is short.
-Set the stock limit to the units you have.</field>
+        <field name="next_steps">Each product gets its own limit: the quantity on hand of that product.
+Filter the records to the products that are short.</field>
         <field name="config">{
  "values": {
   "domain": "[(\"state\", \"in\", [\"draft\", \"sent\"])]",
@@ -109,7 +109,10 @@ Set the stock limit to the units you have.</field>
    "name": "Units in stock",
    "coef_mode": "one",
    "operator": "&lt;=",
-   "rhs_value": 80
+   "group_by": [
+    "product_id"
+   ],
+   "rhs_field": "product.product/qty_available"
   }
  ],
  "model": "sale.order.line"
@@ -246,13 +249,14 @@ Leads need an expected revenue.</field>
         <field name="app_name">Manufacturing</field>
         <field name="model_name">mrp.workorder</field>
         <field name="summary">Decides the work center of each ready work order. Goal: the lowest cost (hourly cost x duration). Limit: the hours each work center has.</field>
-        <field name="next_steps">Add a number field "Hours available" on work centers and fill it.
+        <field name="next_steps">Add a number field "Minutes available" on work centers and fill it (hours x 60): work order durations are in minutes.
 Work centers need a cost per hour.</field>
         <field name="config">{
  "values": {
   "domain": "[(\"state\", \"=\", \"ready\")]",
   "objective_sense": "min",
   "assign_cost_mode": "product",
+  "assign_cost_factor": 0.0166666667,
   "assign_all": true
  },
  "fields": {
@@ -269,7 +273,7 @@ Work centers need a cost per hour.</field>
    "duration_expected"
   ],
   "assign_capacity_field_id": [
-   "mrp.workcenter/x_hours_available"
+   "mrp.workcenter/x_minutes_available"
   ]
  },
  "model": "mrp.workorder"
@@ -283,12 +287,13 @@ Work centers need a cost per hour.</field>
         <field name="model_name">mrp.workorder</field>
         <field name="summary">Like the cheapest machine, but jobs may stay unassigned when there are not enough hours. Goal: the lowest cost, with a penalty for each job left out.</field>
         <field name="next_steps">Set the unassigned penalty above the cost of any job.
-Add and fill an "Hours available" field on work centers.</field>
+Add and fill a "Minutes available" field on work centers (hours x 60): work order durations are in minutes.</field>
         <field name="config">{
  "values": {
   "domain": "[(\"state\", \"=\", \"ready\")]",
   "objective_sense": "min",
   "assign_cost_mode": "product",
+  "assign_cost_factor": 0.0166666667,
   "assign_all": false,
   "assign_unassigned_penalty": 100000
  },
@@ -306,7 +311,7 @@ Add and fill an "Hours available" field on work centers.</field>
    "duration_expected"
   ],
   "assign_capacity_field_id": [
-   "mrp.workcenter/x_hours_available"
+   "mrp.workcenter/x_minutes_available"
   ]
  },
  "model": "mrp.workorder"
@@ -383,7 +388,7 @@ Set the country of each salesperson.</field>
 Check the working hours of your company.</field>
         <field name="config">{
  "values": {
-  "domain": "[(\"state\", \"not in\", [\"done\", \"cancel\"])]",
+  "domain": "[(\"state\", \"in\", [\"ready\", \"blocked\"])]",
   "sched_duration_unit": "minutes",
   "sched_objective": "makespan",
   "sched_start_mode": "now"

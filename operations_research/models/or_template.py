@@ -151,14 +151,15 @@ class OrTemplate(models.Model):
             vals['sched_time_mode'] = 'calendar'
             vals['sched_calendar_id'] = self.env.company.resource_calendar_id.id
         vehicles = [Command.create({'name': v['name'], 'capacity': v.get('capacity', 0.0),
-                                    'max_distance_km': v.get('max_distance_km', 0.0)})
+                                    'max_distance_km': v.get('max_distance_km', 0.0),
+                                    'max_hours': v.get('max_hours', 0.0)})
                     for v in config.get('vehicles', [])]
         if vehicles:
             vals['route_vehicle_ids'] = vehicles
         problem = self.env['or.problem'].create(vals)
         for cons in config.get('constraints', []):
-            cons_vals = {key: cons[key] for key in ('name', 'coef_mode', 'coef_path', 'operator', 'rhs_value')
-                         if key in cons}
+            cons_vals = {key: cons[key] for key in ('name', 'coef_mode', 'coef_path', 'operator', 'rhs_value',
+                                                    'rhs_mode', 'rhs_unit') if key in cons}
             cons_vals.setdefault('coef_mode', 'field' if cons.get('coef_path') else 'one')
             if cons.get('group_by'):
                 group = self._resolve_field(cons['group_by'])
@@ -166,6 +167,13 @@ class OrTemplate(models.Model):
                     notes.append(self.env._("Limit %s was skipped: its grouping field is missing.", cons['name']))
                     continue
                 cons_vals['group_by_field_id'] = group.id
+            if cons.get('rhs_field'):
+                # the limit is read on each grouped record, e.g. the stock of each product
+                rhs_field = self._resolve_field(cons['rhs_field'])
+                if not rhs_field:
+                    notes.append(self.env._("Limit %s was skipped: its limit field is missing.", cons['name']))
+                    continue
+                cons_vals.update({'rhs_mode': 'group_field', 'rhs_field_id': rhs_field.id})
             try:
                 with self.env.cr.savepoint():
                     problem.constraint_ids = [Command.create(cons_vals)]

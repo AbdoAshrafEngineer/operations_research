@@ -12,3 +12,4 @@ from . import test_builder
 from . import test_field_insight
 from . import test_flow_and_repair
 from . import test_hardening
+from . import test_review_fixes
