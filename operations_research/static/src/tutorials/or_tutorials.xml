@@ -22,7 +22,7 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     <button t-if="tutorial.video" class="btn btn-secondary o_or_tutorial_video"
                                             t-on-click="() => this.watch(tutorial)">
-                                        <i class="fa fa-film me-1"/>Watch video
+                                        <i class="fa fa-youtube-play me-1"/>Watch video
                                     </button>
                                     <button class="btn btn-primary o_or_tutorial_start"
                                             t-on-click="() => this.startTour(tutorial)">
@@ -41,10 +41,4 @@
         </div>
     </t>
 
-    <t t-name="operations_research.VideoDialog">
-        <Dialog title="this.props.title" size="'xl'" footer="false">
-            <video class="w-100 rounded o_or_tutorial_player" t-att-src="this.props.src" controls="controls"
-                   autoplay="autoplay" preload="metadata"/>
-        </Dialog>
-    </t>
 </templates>
