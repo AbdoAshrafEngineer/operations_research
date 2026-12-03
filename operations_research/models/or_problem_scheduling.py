@@ -111,6 +111,20 @@ class OrProblem(models.Model):
         if self.sched_time_mode == 'calendar' and not self.sched_calendar_id:
             raise UserError(self.env._("Choose the working hours to plan within."))
 
+    def _or_sched_duration_follows_dates(self):
+        """True when Odoo computes the duration field from the start/end fields this problem writes.
+
+        Then a job may not pause over a break (lunch, night, weekend): end - start would be longer
+        than the job and Odoo would store that longer duration, so the next plan would be wrong.
+        """
+        Model = self._or_get_model()
+        duration = Model._fields.get(self.sched_duration_field_id.name)
+        if duration is None or not duration.compute:
+            return False
+        written = {f.name for f in (self.sched_start_field_id, self.sched_end_field_id) if f}
+        depends = {path.split('.')[0] for path in Model.pool.field_depends.get(duration, ())}
+        return bool(written & depends)
+
     def _or_sched_origin(self):
         origin = self.sched_start_date if self.sched_start_mode == 'fixed' else fields.Datetime.now()
         return origin.replace(second=0, microsecond=0)
@@ -124,25 +138,30 @@ class OrProblem(models.Model):
             return int(round((self.sched_calendar_id.hours_per_day or 8.0) * 60))
         return UNIT_MINUTES[self.sched_duration_unit]
 
+    def _or_calendar_intervals(self, calendar, start, end, tz_name=None):
+        """Working intervals of ``calendar`` between two naive UTC datetimes, as naive UTC pairs.
+
+        Public holidays and closures of the calendar are excluded.
+        """
+        # Working hours are local times. Odoo 19 reads the zone on the calendar; Odoo 20 calendars
+        # have none and use the zone of the dates passed in: give them the resource's or user's zone.
+        local = ZoneInfo(getattr(calendar, 'tz', False) or tz_name or self.env.user.tz or 'UTC')
+        intervals = calendar._work_intervals_batch(
+            start.replace(tzinfo=timezone.utc).astimezone(local),
+            end.replace(tzinfo=timezone.utc).astimezone(local))[False]
+        return [(begin.astimezone(timezone.utc).replace(tzinfo=None),
+                 stop.astimezone(timezone.utc).replace(tzinfo=None)) for begin, stop, _records in intervals]
+
     def _or_sched_work_axis(self, origin, last_date, needed):
         """Working-time axis long enough for ``needed(axis)`` working minutes.
 
         Public holidays and closures of the calendar are excluded.
         """
         calendar = self.sched_calendar_id
-        # Working hours are local times. Odoo 19 reads the zone on the calendar; Odoo 20 calendars
-        # have none and use the zone of the dates passed in: give them the user's zone.
-        local = ZoneInfo(getattr(calendar, 'tz', False) or self.env.user.tz or 'UTC')
         span = max(last_date - origin, timedelta(0)) + timedelta(days=60)
         while True:
             end = origin + span
-            intervals = calendar._work_intervals_batch(
-                origin.replace(tzinfo=timezone.utc).astimezone(local),
-                end.replace(tzinfo=timezone.utc).astimezone(local))[False]
-            axis = WorkAxis([
-                (start.astimezone(timezone.utc).replace(tzinfo=None),
-                 stop.astimezone(timezone.utc).replace(tzinfo=None))
-                for start, stop, _records in intervals], origin)
+            axis = WorkAxis(self._or_calendar_intervals(calendar, origin, end), origin)
             if axis.total > needed(axis):
                 return axis
             if span > timedelta(days=3 * 366):
@@ -151,6 +170,62 @@ class OrProblem(models.Model):
                     "(checked until %(date)s). Check the calendar or plan around the clock.",
                     calendar=calendar.display_name, date=end.date()))
             span *= 2
+
+    def _or_sched_resource_map(self, records):
+        """{resource record id: resource.resource} for the resources of ``records`` that have their
+        own working hours and time off in Odoo (employees, work centers, users with an employee)."""
+        field = self.sched_resource_field_id
+        if not field or field.relation not in self.env:
+            return {}
+        targets = records.mapped(field.name)
+        # sudo: only working hours and time-off periods are read (no reason, no type), to keep
+        # jobs away from them; the planner may not have access to HR records
+        targets_sudo = targets.sudo()
+        link = targets_sudo._fields.get('resource_id')
+        if link is not None and link.type == 'many2one' and link.comodel_name == 'resource.resource':
+            return {target.id: target.resource_id for target in targets_sudo if target.resource_id}
+        if field.relation == 'res.users':
+            found = self.env['resource.resource'].sudo().search([
+                ('user_id', 'in', targets.ids), ('company_id', 'in', [False, self.company_id.id])])
+            mapping = {}
+            for resource in found:
+                mapping.setdefault(resource.user_id.id, resource)
+            return mapping
+        return {}
+
+    def _or_sched_blocked(self, resource_map, origin, end, to_minutes, axis):
+        """{resource record id: [(start, end) minutes]} when that resource cannot work: its time off,
+        and (within working hours) the hours outside its own calendar."""
+        if not resource_map:
+            return {}
+        Leave = self.env['resource.calendar.leaves'].sudo()
+        leaves = Leave.search([('resource_id', 'in', [r.id for r in resource_map.values()]),
+                               ('date_from', '<', end), ('date_to', '>', origin)])
+        by_resource = {}
+        for leave in leaves:
+            by_resource.setdefault(leave.resource_id.id, []).append((leave.date_from, leave.date_to))
+        own_hours = {}  # calendar id -> its working intervals on the axis (computed once)
+        blocked = {}
+        for key, resource in resource_map.items():
+            spans = [(max(0, to_minutes(a)), max(0, to_minutes(b))) for a, b in by_resource.get(resource.id, [])]
+            calendar = resource.calendar_id
+            if axis is not None and calendar and calendar != self.sched_calendar_id:
+                if calendar.id not in own_hours:
+                    worked = sorted((axis.to_work(a), axis.to_work(b)) for a, b in self._or_calendar_intervals(
+                        calendar, origin, max(end, axis.end), tz_name=resource.tz))
+                    gaps, cursor = [], 0
+                    for a, b in worked:
+                        if a > cursor:
+                            gaps.append((cursor, a))
+                        cursor = max(cursor, b)
+                    if cursor < axis.total:
+                        gaps.append((cursor, axis.total))
+                    own_hours[calendar.id] = gaps
+                spans += own_hours[calendar.id]
+            spans = sorted((a, b) for a, b in spans if b > a)
+            if spans:
+                blocked[key] = spans
+        return blocked
 
     def _or_solve_scheduling(self, run):
         records = self._or_get_records()
@@ -195,21 +270,51 @@ class OrProblem(models.Model):
             raise UserError(self.env._("Circular dependency between: %s",
                                        ' → '.join(names[key] for key in cycle)))
 
-        axis = None
+        axis, segments = None, None
+        whole = self.sched_time_mode == 'calendar' and self._or_sched_duration_follows_dates()
+        resource_map = self._or_sched_resource_map(records)
+        dates = [d for item in raw for d in (item['release_dt'], item['deadline_dt']) if d]
         if self.sched_time_mode == 'calendar':
-            dates = [d for item in raw for d in (item['release_dt'], item['deadline_dt']) if d]
-            total_work = sum(item['minutes'] for item in raw)
+            # a job that may not pause can leave a gap before each break, at most its own length
+            total_work = sum(item['minutes'] for item in raw) * (2 if whole else 1)
 
             def needed(work_axis):
                 releases = [work_axis.to_work(item['release_dt']) for item in raw if item['release_dt']]
-                return max(releases, default=0) + total_work + 1
+                blocked_here = self._or_sched_blocked(resource_map, origin, work_axis.end, work_axis.to_work,
+                                                      work_axis)
+                extra = max((sum(b - a for a, b in spans) for spans in blocked_here.values()), default=0)
+                return max(releases, default=0) + total_work + extra + 1
             axis = self._or_sched_work_axis(origin, max(dates, default=origin), needed)
             to_minutes = axis.to_work
+            blocked = self._or_sched_blocked(resource_map, origin, axis.end, to_minutes, axis)
             log.append(self.env._("Planned within the working hours of %s.",
                                   self.sched_calendar_id.display_name))
+            if whole:
+                segments = [(cum, cum + self._or_minutes(stop - begin))
+                            for (begin, stop), cum in zip(axis.intervals, axis.cumulative)]
+                longest = max((stop - begin for begin, stop in segments), default=0)
+                too_long = [item['rec'].display_name for item in raw if item['minutes'] > longest]
+                if too_long:
+                    raise UserError(self.env._(
+                        "Odoo computes %(field)s from the start and end dates, so a job cannot pause over a "
+                        "break (lunch, night, weekend). These jobs are longer than the longest working "
+                        "period of %(calendar)s (%(hours)s h): %(names)s. Split them, or plan around the clock.",
+                        field=self.sched_duration_field_id.field_description,
+                        calendar=self.sched_calendar_id.display_name, hours=round(longest / 60.0, 2),
+                        names=', '.join(too_long[:10])))
+                log.append(self.env._(
+                    "Each job stays inside one working period without a break, because Odoo computes "
+                    "%s from the start and end dates.", self.sched_duration_field_id.field_description))
         else:
             def to_minutes(moment):
                 return self._or_minutes(moment - origin)
+            window_end = (max(dates + [origin]) + timedelta(minutes=sum(item['minutes'] for item in raw))
+                          + timedelta(days=60))
+            blocked = self._or_sched_blocked(resource_map, origin, window_end, to_minutes, None)
+        if blocked:
+            log.append(self.env._(
+                "Time off and working hours of %(count)s %(field)s were respected.", count=len(blocked),
+                field=self.sched_resource_field_id.field_description))
 
         tasks, impossible = [], []
         for item in raw:
@@ -220,7 +325,7 @@ class OrProblem(models.Model):
                 impossible.append(item['rec'].display_name)
             tasks.append({'key': item['rec'].id, 'duration': item['minutes'], 'release': release,
                           'deadline': deadline, 'resource': item['resource'],
-                          'weight': item['weight'], 'predecessors': item['preds']})
+                          'weight': item['weight'], 'predecessors': item['preds'], 'whole': whole})
         if impossible:
             log.append(self.env._("Deadline earlier than earliest start + duration for: %s",
                                   ', '.join(impossible[:20])))
@@ -228,7 +333,12 @@ class OrProblem(models.Model):
         result = scheduler.solve_schedule(
             tasks, objective=self.sched_objective, deadline_mode=self.sched_deadline_mode,
             time_limit=kwargs['time_limit'], num_workers=kwargs['num_threads'],
-            mip_gap=self.mip_gap / 100.0 if self.mip_gap else None)
+            mip_gap=self.mip_gap / 100.0 if self.mip_gap else None, segments=segments, blocked=blocked,
+            horizon=axis.total if axis is not None and blocked else None)
+        if result['status'] in linear.SOLUTION_STATUSES and kwargs['num_threads'] > 1:
+            log.append(self.env._(
+                "Solved with %s threads: running it again may give a different plan of the same quality.",
+                kwargs['num_threads']))
         if result['status'] == linear.FEASIBLE and kwargs['num_threads'] < 4:
             log.append(self.env._("The plan was not proven best in the time limit. Scheduling searches "
                                   "much better with 4 or more Solver Threads."))
@@ -255,7 +365,7 @@ class OrProblem(models.Model):
                     'sequence': sequence,
                     'res_model': self.model_name,
                     'res_id': rec.id,
-                    'res_name': rec.display_name,
+                    'res_name': self._or_record_label(rec),
                     'sched_start': start,
                     'sched_end': end,
                     'sched_start_before': rec[start_name] or False,
@@ -272,9 +382,12 @@ class OrProblem(models.Model):
                                   "the best compromise."))
             log += self._or_sched_explain_deadlines(tasks, raw, working_hours=axis is not None,
                                                     time_limit=kwargs['time_limit'],
-                                                    num_workers=kwargs['num_threads'])
+                                                    num_workers=kwargs['num_threads'], segments=segments,
+                                                    blocked=blocked,
+                                                    horizon=axis.total if axis is not None and blocked else None)
         kpis = self._or_sched_kpis(records, lines, origin, durations, deadlines) if lines else []
         objective_hours = result['objective'] / 60.0
+        names = {item['rec'].id: item['rec'].display_name for item in raw}
         result.update({
             'objective': objective_hours,
             'bound': result['bound'] / 60.0,
@@ -282,10 +395,19 @@ class OrProblem(models.Model):
             'constraint_lines': [],
             'log': log,
             'kpis': kpis,
+            'inputs': {
+                'plan_from': origin, 'goal': self.sched_objective, 'deadlines': self.sched_deadline_mode,
+                'working_hours': self.sched_calendar_id.display_name if axis is not None else False,
+                'jobs': [{'id': item['rec'].id, 'name': names[item['rec'].id], 'minutes': item['minutes'],
+                          'earliest_start': item['release_dt'], 'deadline': item['deadline_dt'],
+                          'resource': item['resource'], 'weight': item['weight'], 'after': item['preds']}
+                         for item in raw],
+            },
         })
         return result
 
-    def _or_sched_explain_deadlines(self, tasks, raw, working_hours, time_limit, num_workers):
+    def _or_sched_explain_deadlines(self, tasks, raw, working_hours, time_limit, num_workers, segments=None,
+                                    blocked=None, horizon=None):
         """Which deadlines the best plan misses, and by how much (hard deadlines were impossible).
 
         Solves the same jobs with soft deadlines, minimising the total lateness (each job counts
@@ -295,7 +417,8 @@ class OrProblem(models.Model):
         soft = [dict(task, weight=1.0) for task in tasks]
         probe = scheduler.solve_schedule(soft, objective='tardiness', deadline_mode='soft',
                                          time_limit=min(time_limit, 10), num_workers=num_workers,
-                                         tie_break=False)
+                                         tie_break=False, segments=segments, blocked=blocked,
+                                         horizon=horizon)
         if probe['status'] not in linear.SOLUTION_STATUSES:
             return []
         late = sorted(((minutes, key) for key, minutes in probe['lateness'].items() if minutes > 0),
@@ -386,8 +509,10 @@ class OrProblem(models.Model):
         Model = self._or_get_model()
         start = self.sched_start_field_id.name
         end = self.sched_end_field_id.name if self.sched_end_field_id else None
+        values = {}
         for line in lines:
             vals = {start: line.sched_start}
             if end:
                 vals[end] = line.sched_end
-            Model.browse(line.res_id).write(vals)
+            values[line.res_id] = vals
+        self._or_write_grouped(Model, values)

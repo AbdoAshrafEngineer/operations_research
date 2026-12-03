@@ -52,10 +52,10 @@
                         string="Gantt" invisible="problem_type != 'scheduling' or not line_count"/>
             </div>
             <xpath expr="//field[@name='line_ids']/list/field[@name='value_before']" position="before">
-                <field name="sched_start_before" column_invisible="parent.problem_type != 'scheduling'"/>
-                <field name="sched_start" column_invisible="parent.problem_type != 'scheduling'"/>
-                <field name="sched_end" column_invisible="parent.problem_type != 'scheduling'"/>
-                <field name="sched_late_minutes" column_invisible="parent.problem_type != 'scheduling'"
+                <field name="sched_start_before" width="150px" column_invisible="parent.problem_type != 'scheduling'"/>
+                <field name="sched_start" width="150px" column_invisible="parent.problem_type != 'scheduling'"/>
+                <field name="sched_end" width="150px" column_invisible="parent.problem_type != 'scheduling'"/>
+                <field name="sched_late_minutes" width="150px" column_invisible="parent.problem_type != 'scheduling'"
                        decoration-danger="sched_late_minutes &gt; 0"/>
             </xpath>
         </field>

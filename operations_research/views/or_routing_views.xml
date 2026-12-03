@@ -47,6 +47,7 @@
                             <field name="name"/>
                             <field name="capacity"/>
                             <field name="max_distance_km"/>
+                            <field name="max_hours" optional="show"/>
                             <field name="target_ref" column_invisible="not parent.route_vehicle_field_id"/>
                             <field name="active" widget="boolean_toggle"/>
                         </list>
@@ -66,14 +67,14 @@
                         string="Map" invisible="problem_type != 'routing' or not line_count"/>
             </div>
             <xpath expr="//field[@name='line_ids']/list/field[@name='res_name']" position="before">
-                <field name="route_vehicle_id" column_invisible="parent.problem_type != 'routing'"/>
-                <field name="sequence" string="Stop" column_invisible="parent.problem_type != 'routing'"/>
+                <field name="route_vehicle_id" width="150px" column_invisible="parent.problem_type != 'routing'"/>
+                <field name="sequence" width="90px" string="Stop" column_invisible="parent.problem_type != 'routing'"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']/list/field[@name='res_name']" position="after">
-                <field name="route_stop_name" column_invisible="parent.problem_type != 'routing'"/>
-                <field name="route_eta" column_invisible="parent.problem_type != 'routing'"/>
-                <field name="route_leg_km" column_invisible="parent.problem_type != 'routing'"/>
-                <field name="route_dropped" column_invisible="parent.problem_type != 'routing'"
+                <field name="route_stop_name" width="150px" column_invisible="parent.problem_type != 'routing'"/>
+                <field name="route_eta" width="150px" column_invisible="parent.problem_type != 'routing'"/>
+                <field name="route_leg_km" width="150px" column_invisible="parent.problem_type != 'routing'"/>
+                <field name="route_dropped" width="100px" column_invisible="parent.problem_type != 'routing'"
                        widget="boolean" decoration-danger="route_dropped" optional="show"/>
             </xpath>
         </field>
@@ -93,6 +94,10 @@
                     <setting id="or_route_road_factor" string="Road Factor"
                              help="Straight-line distances are multiplied by this factor to approximate roads.">
                         <field name="or_route_road_factor"/>
+                    </setting>
+                    <setting id="or_route_osrm" string="Road Distances"
+                             help="Optional: an OSRM server you trust gives real road distances and driving times. Stop coordinates are sent to it when solving; if it cannot be reached, straight lines x road factor are used.">
+                        <field name="or_route_osrm_url" placeholder="https://osrm.example.com"/>
                     </setting>
                 </block>
             </block>

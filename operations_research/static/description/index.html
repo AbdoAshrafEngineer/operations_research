@@ -1,158 +1,197 @@
-<!-- Mobile-first, one column on phones: blocks wrap, images scale, no layout tables. -->
-
-<!-- ============ ANNOUNCEMENT ============ -->
-<section class="oe_container" style="padding:14px 14px 0;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div class="oe_row" style="box-sizing:border-box;max-width:980px;margin:0 auto;text-align:center;background:#f4f1f7;border:1px solid #e4dcea;border-radius:14px;padding:12px 14px;">
-    <span style="display:inline-block;vertical-align:middle;font-size:15px;font-weight:600;color:#3d2f45;margin:4px 8px;">New: try the app in your browser, no install. Press <b style="color:#714B67;">Live Preview</b> at the top of this page &#8593;</span>
-    <div style="font-size:14px;color:#5c5662;margin:4px 0;">or type this address in your browser:<br/><code style="background:#ffffff;border:1px solid #d9cfe0;color:#3d2f45;padding:3px 8px;border-radius:6px;font-size:14px;display:inline-block;margin-top:4px;">abdoashrafengineer.github.io/<wbr/>operations_research</code></div>
-    <div dir="rtl" style="font-size:14px;color:#6b5f70;margin-top:4px;">&#1580;&#1585;&#1617;&#1576; &#1575;&#1604;&#1578;&#1591;&#1576;&#1610;&#1602; &#1575;&#1604;&#1570;&#1606;: &#1575;&#1590;&#1594;&#1591; &#1586;&#1585; <b>Live Preview</b> &#1571;&#1593;&#1604;&#1609; &#1575;&#1604;&#1589;&#1601;&#1581;&#1577;</div>
-  </div>
-</section>
+<!--
+  Odoo Apps store page. Inline styles only (no <style>, no scripts): the store keeps them.
+  Mobile first: blocks are inline-block with width:100% and a max-width, so they sit side by side
+  on wide screens and stack on phones. No layout tables.
+  Colours (text on white, WCAG AA): ink #1d1a22, body #3d3842 (11:1), muted #5f5866 (6.6:1),
+  brand #714B67 (7.6:1), gain #1e7f53 (5.1:1). Tints: #f6f3f8 / #faf8fb, border #e9e3ed.
+-->
+<div style="font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#3d3842;">
 
 <!-- ============ HERO ============ -->
-<section class="oe_container" style="padding:30px 14px 10px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<section class="oe_container" style="padding:36px 16px 8px;">
   <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
-    <span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#714B67;background:#f4f1f7;padding:5px 12px;border-radius:999px;margin-bottom:14px;">ODOO 19 &amp; 20 &#183; COMMUNITY &amp; ENTERPRISE &#183; EN / &#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</span>
-    <h1 style="font-size:36px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#1d1a22;margin:0 auto 12px;max-width:760px;">The best plan, from the Odoo data you already have</h1>
-    <p style="font-size:17px;line-height:1.6;color:#5c5662;max-width:640px;margin:0 auto 20px;">
-      Quantities, assignments, schedules and delivery routes. Odoo finds the best answer, shows the gain, and changes nothing until you approve.
-    </p>
-    <div style="margin:0 0 24px;">
-
-      <a href="https://www.youtube.com/watch?v=mnAzq0grUt8" target="_blank" style="display:inline-block;background:#f4f1f7;border:2px solid #714B67;color:#714B67;font-size:16px;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;margin:4px;">&#9654;&nbsp; Watch the 11-min video</a>
+    <span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#714B67;background:#f6f3f8;border:1px solid #e9e3ed;padding:5px 12px;border-radius:999px;margin-bottom:16px;">ODOO 19 &amp; 20 &#183; COMMUNITY &amp; ENTERPRISE &#183; ENGLISH &amp; العربية</span>
+    <h1 style="font-size:38px;line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#1d1a22;margin:0 auto 14px;max-width:720px;">The best plan, from the Odoo data you already have</h1>
+    <p style="font-size:18px;line-height:1.55;color:#5f5866;max-width:620px;margin:0 auto 6px;">How much to buy, who does what, when to start, which route to drive. Odoo finds the best answer, shows the gain, and changes nothing until you approve.</p>
+    <p dir="rtl" style="font-size:16px;line-height:1.6;color:#5f5866;margin:0 auto 22px;">أفضل خطة من بيانات أودو اللي عندك، وما يتغيّر شي إلا بموافقتك.</p>
+    <div style="margin:0 0 10px;">
+      <a href="https://www.youtube.com/watch?v=mnAzq0grUt8" target="_blank" style="display:inline-block;background:#714B67;color:#ffffff;font-size:16px;font-weight:700;padding:13px 24px;border-radius:10px;text-decoration:none;margin:4px;">&#9654;&nbsp; Watch the 11-minute video</a>
     </div>
-    <img src="banner.png" alt="Operations Research for Odoo: +27% sales, -44% km, -38% workshop time" style="width:100%;max-width:980px;height:auto;border-radius:14px;box-shadow:0 2px 6px rgba(29,20,38,.08),0 20px 50px rgba(29,20,38,.16);"/>
+    <p style="font-size:14px;color:#5f5866;margin:0 0 26px;">Or try it now, no install: press <b style="color:#714B67;">Live Preview</b> at the top of this page.</p>
+    <img src="banner.png" alt="Operations Research for Odoo: +27% sales covered, 44% fewer kilometres, 38% less workshop time" style="width:100%;max-width:980px;height:auto;border-radius:14px;box-shadow:0 2px 6px rgba(29,20,38,.08),0 20px 50px rgba(29,20,38,.14);"/>
   </div>
 </section>
 
-<!-- ============ RESULTS (stats) ============ -->
-<section class="oe_container" style="padding:26px 14px 8px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:300px;margin:6px;padding:16px;background:#ffffff;border:1px solid #ece6ef;border-radius:14px;box-shadow:0 1px 2px rgba(29,20,38,.05),0 6px 18px rgba(29,20,38,.06);">
-      <div style="font-size:30px;font-weight:800;color:#2e9e6b;letter-spacing:-.02em;">+27%</div>
-      <div style="font-size:15px;font-weight:700;color:#1d1a22;">sales covered, same budget</div>
-      <div style="font-size:13px;color:#7a7380;">Purchase: SAR 254,325 vs 199,800</div>
-    </div>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:300px;margin:6px;padding:16px;background:#ffffff;border:1px solid #ece6ef;border-radius:14px;box-shadow:0 1px 2px rgba(29,20,38,.05),0 6px 18px rgba(29,20,38,.06);">
-      <div style="font-size:30px;font-weight:800;color:#2e9e6b;letter-spacing:-.02em;">&#8722;44%</div>
-      <div style="font-size:15px;font-weight:700;color:#1d1a22;">driving distance</div>
-      <div style="font-size:13px;color:#7a7380;">Deliveries: 225 km vs 405 km</div>
-    </div>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:300px;margin:6px;padding:16px;background:#ffffff;border:1px solid #ece6ef;border-radius:14px;box-shadow:0 1px 2px rgba(29,20,38,.05),0 6px 18px rgba(29,20,38,.06);">
-      <div style="font-size:30px;font-weight:800;color:#2e9e6b;letter-spacing:-.02em;">&#8722;38%</div>
-      <div style="font-size:15px;font-weight:700;color:#1d1a22;">workshop time</div>
-      <div style="font-size:13px;color:#7a7380;">24 work orders: 11.1 h vs 17.8 h</div>
-    </div>
-    <p style="font-size:13px;color:#8a8390;margin:8px 0 0;">A sample trading company on standard Odoo apps, compared with the plan made by hand.</p>
+<!-- ============ PROOF ============ -->
+<!-- The banner shows the three gains; this line gives the numbers behind them. -->
+<section class="oe_container" style="padding:14px 16px 4px;">
+  <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;font-size:14px;line-height:1.7;color:#5f5866;">
+    <span style="display:inline-block;margin:0 10px;"><b style="color:#1e7f53;">+27%</b>&nbsp; purchase plan: SAR 254,325 vs 199,800</span>
+    <span style="display:inline-block;margin:0 10px;"><b style="color:#1e7f53;">&#8722;44%</b>&nbsp; deliveries: 225 km vs 405 km</span>
+    <span style="display:inline-block;margin:0 10px;"><b style="color:#1e7f53;">&#8722;38%</b>&nbsp; 24 work orders: 11.1 h vs 17.8 h</span>
+    <div style="font-size:13px;margin-top:2px;">A sample trading company on standard Odoo apps, compared with its plan made by hand.</div>
   </div>
 </section>
 
-<!-- ============ WHAT IT DECIDES ============ -->
-<section class="oe_container" style="padding:30px 14px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<!-- ============ FOUR QUESTIONS ============ -->
+<section class="oe_container" style="padding:36px 16px 28px;">
   <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 6px;">Four decisions you make every day</h2>
-    <p style="font-size:16px;color:#5c5662;margin:0 0 14px;">Today they are guesses. Here, Odoo checks millions of options in seconds.</p>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:228px;margin:5px;padding:14px 16px;background:#ffffff;border:1px solid #ece6ef;border-radius:12px;text-align:start;">
-      <div style="width:28px;height:4px;border-radius:2px;background:#714B67;margin-bottom:10px;"></div>
-      <b style="font-size:16px;color:#1d1a22;">How much?</b><br/><span style="font-size:14px;color:#5c5662;">Quantities to buy, make or ship.</span>
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 8px;">Four questions you answer every day</h2>
+    <p style="font-size:16px;color:#5f5866;margin:0 0 18px;">Today the answer is a guess. Here Odoo checks millions of options in seconds.</p>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:230px;margin:5px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-top:4px solid #714B67;border-radius:12px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:4px;">How much?</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Quantities to buy, make or ship, within budget and stock.</div>
     </div>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:228px;margin:5px;padding:14px 16px;background:#ffffff;border:1px solid #ece6ef;border-radius:12px;text-align:start;">
-      <div style="width:28px;height:4px;border-radius:2px;background:#2e7fb4;margin-bottom:10px;"></div>
-      <b style="font-size:16px;color:#1d1a22;">Who does what?</b><br/><span style="font-size:14px;color:#5c5662;">Leads, jobs or vehicles to the right person.</span>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:230px;margin:5px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-top:4px solid #2e6f9e;border-radius:12px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:4px;">Who does what?</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Leads, jobs or orders to the right person, team or machine.</div>
     </div>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:228px;margin:5px;padding:14px 16px;background:#ffffff;border:1px solid #ece6ef;border-radius:12px;text-align:start;">
-      <div style="width:28px;height:4px;border-radius:2px;background:#e08a2c;margin-bottom:10px;"></div>
-      <b style="font-size:16px;color:#1d1a22;">When?</b><br/><span style="font-size:14px;color:#5c5662;">Start dates for work orders and tasks.</span>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:230px;margin:5px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-top:4px solid #b96a17;border-radius:12px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:4px;">When?</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Start dates for work orders and tasks, on time and in order.</div>
     </div>
-    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:228px;margin:5px;padding:14px 16px;background:#ffffff;border:1px solid #ece6ef;border-radius:12px;text-align:start;">
-      <div style="width:28px;height:4px;border-radius:2px;background:#2e9e6b;margin-bottom:10px;"></div>
-      <b style="font-size:16px;color:#1d1a22;">Which route?</b><br/><span style="font-size:14px;color:#5c5662;">Vans and stops, fewest kilometres.</span>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:230px;margin:5px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-top:4px solid #1e7f53;border-radius:12px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:4px;">Which route?</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Vans and stops in the best order, with the fewest kilometres.</div>
     </div>
   </div>
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section class="oe_container" style="padding:30px 14px;background:#faf8fb;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div class="oe_row" style="max-width:760px;margin:0 auto;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 16px;text-align:center;">How it works</h2>
+<section class="oe_container" style="padding:36px 16px;background:#faf8fb;">
+  <div class="oe_row" style="max-width:980px;margin:0 auto;">
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 6px;text-align:center;">From question to approved plan in four steps</h2>
+    <p style="font-size:16px;color:#5f5866;margin:0 0 24px;text-align:center;">No code, no data export. Everything happens inside Odoo.</p>
 
-    <p style="font-size:16px;line-height:1.55;color:#3d3842;margin:0 0 8px;"><span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f4f1f7;border:2px solid #714B67;color:#714B67;box-sizing:border-box;font-weight:700;font-size:14px;margin-inline-end:8px;">1</span><b style="color:#1d1a22;">Describe it.</b> Pick one of 19 templates, or answer six plain questions. Every answer is pre-filled from your fields.</p>
-    <img src="screenshots/builder_question.jpg" alt="Build a Problem: the first question" style="width:100%;height:auto;border:1px solid #ece6ef;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);margin:4px 0 22px;"/>
+    <!-- step 1 -->
+    <div style="margin:0 0 26px;">
+      <div style="display:inline-block;vertical-align:middle;box-sizing:border-box;width:100%;max-width:330px;padding:6px 18px 12px 4px;">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:#714B67;margin-bottom:4px;">STEP 1</div>
+        <div style="font-size:21px;font-weight:800;color:#1d1a22;margin-bottom:6px;">Describe it</div>
+        <div style="font-size:15px;line-height:1.6;">Pick one of 19 templates, or answer six plain questions. Every answer is pre-filled from your own fields.</div>
+      </div><div style="display:inline-block;vertical-align:middle;width:100%;max-width:640px;"><img src="screenshots/builder_question.jpg" alt="Build a Problem: what should Odoo decide?" style="width:100%;height:auto;border:1px solid #e9e3ed;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
+    </div>
 
-    <p style="font-size:16px;line-height:1.55;color:#3d3842;margin:0 0 8px;"><span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f4f1f7;border:2px solid #714B67;color:#714B67;box-sizing:border-box;font-weight:700;font-size:14px;margin-inline-end:8px;">2</span><b style="color:#1d1a22;">Check it.</b> Check Setup reads your records and says what is missing, in plain words.</p>
-    <img src="screenshots/check_setup.jpg" alt="Check Setup" style="width:100%;height:auto;border:1px solid #ece6ef;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);margin:4px 0 22px;"/>
+    <!-- step 2 -->
+    <div style="margin:0 0 26px;">
+      <div style="display:inline-block;vertical-align:middle;box-sizing:border-box;width:100%;max-width:330px;padding:6px 18px 12px 4px;">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:#714B67;margin-bottom:4px;">STEP 2</div>
+        <div style="font-size:21px;font-weight:800;color:#1d1a22;margin-bottom:6px;">Check it</div>
+        <div style="font-size:15px;line-height:1.6;">Check Setup reads your records and says what is missing or odd, in plain words, before you solve.</div>
+      </div><div style="display:inline-block;vertical-align:middle;width:100%;max-width:640px;"><img src="screenshots/check_setup.jpg" alt="Check Setup lists what is ready and what to fix" style="width:100%;height:auto;border:1px solid #e9e3ed;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
+    </div>
 
-    <p style="font-size:16px;line-height:1.55;color:#3d3842;margin:0 0 8px;"><span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f4f1f7;border:2px solid #714B67;color:#714B67;box-sizing:border-box;font-weight:700;font-size:14px;margin-inline-end:8px;">3</span><b style="color:#1d1a22;">Solve it.</b> Small problems answer at once; big ones run in the background and keep the best plan found.</p>
+    <!-- step 3 -->
+    <div style="margin:0 0 26px;">
+      <div style="display:inline-block;vertical-align:middle;box-sizing:border-box;width:100%;max-width:330px;padding:6px 18px 12px 4px;">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:#714B67;margin-bottom:4px;">STEP 3</div>
+        <div style="font-size:21px;font-weight:800;color:#1d1a22;margin-bottom:6px;">Solve it</div>
+        <div style="font-size:15px;line-height:1.6;">Small problems answer at once; big ones run in the background. Routes appear on a map, schedules on a Gantt.</div>
+      </div><div style="display:inline-block;vertical-align:middle;width:100%;max-width:640px;"><img src="screenshots/delivery_map.jpg" alt="Delivery routes drawn on a map" style="width:100%;height:auto;border:1px solid #e9e3ed;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
+    </div>
 
-    <p style="font-size:16px;line-height:1.55;color:#3d3842;margin:18px 0 8px;"><span style="display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f4f1f7;border:2px solid #714B67;color:#714B67;box-sizing:border-box;font-weight:700;font-size:14px;margin-inline-end:8px;">4</span><b style="color:#1d1a22;">Approve it.</b> Your current plan next to the proposal. Apply all or some lines, undo at any time.</p>
-    <img src="screenshots/benefit.jpg" alt="Gain compared with the current plan" style="width:100%;height:auto;border:1px solid #ece6ef;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);margin:4px 0 0;"/>
+    <!-- step 4 -->
+    <div style="margin:0;">
+      <div style="display:inline-block;vertical-align:middle;box-sizing:border-box;width:100%;max-width:330px;padding:6px 18px 12px 4px;">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.06em;color:#714B67;margin-bottom:4px;">STEP 4</div>
+        <div style="font-size:21px;font-weight:800;color:#1d1a22;margin-bottom:6px;">Approve it</div>
+        <div style="font-size:15px;line-height:1.6;">See your current plan next to the proposal and the gain. Apply all or some lines; undo at any time.</div>
+      </div><div style="display:inline-block;vertical-align:middle;width:100%;max-width:640px;"><img src="screenshots/purchase_results.jpg" alt="Current value, proposed value and change for each record" style="width:100%;height:auto;border:1px solid #e9e3ed;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ SEE IT ============ -->
-<section class="oe_container" style="padding:30px 14px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<!-- ============ SCHEDULES ============ -->
+<section class="oe_container" style="padding:36px 16px 20px;">
   <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 14px;">Routes on a map, schedules on a Gantt</h2>
-    <div style="display:inline-block;vertical-align:top;width:100%;max-width:470px;margin:6px;"><img src="screenshots/delivery_map.jpg" alt="Delivery routes on a map" style="width:100%;height:auto;border:1px solid #ece6ef;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
-    <div style="display:inline-block;vertical-align:top;width:100%;max-width:470px;margin:6px;"><img src="screenshots/workshop_gantt.jpg" alt="Workshop plan on a Gantt chart" style="width:100%;height:auto;border:1px solid #ece6ef;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/></div>
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 8px;">Plans that respect real life</h2>
+    <p style="font-size:16px;color:#5f5866;margin:0 auto 18px;max-width:640px;">Working hours, public holidays, each person's time off, delivery windows and the end of each driver's shift.</p>
+    <img src="screenshots/workshop_gantt.jpg" alt="A workshop plan on a Gantt chart, one row per machine" style="width:100%;max-width:980px;height:auto;border:1px solid #e9e3ed;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.08);"/>
+  </div>
+</section>
+
+<!-- ============ WHY TRUST IT ============ -->
+<section class="oe_container" style="padding:30px 16px 36px;">
+  <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 18px;">Built to be trusted</h2>
+
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:18px;background:#ffffff;border:1px solid #e9e3ed;border-radius:14px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:10px;">Reads your data right</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Any model: Sales, Purchase, Inventory, Manufacturing, HR or your own</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Values that follow links, e.g. Product &#8250; Cost</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Currencies and units converted, never mixed</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Only the records of the right company</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Optional real road distances (your OSRM server)</div>
+      <div style="font-size:14px;line-height:1.5;margin:0;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Map and Gantt included, no paid service</div>
+    </div>
+
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:18px;background:#ffffff;border:1px solid #e9e3ed;border-radius:14px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:10px;">Keeps you in control</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Review before apply; partial apply and undo</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Warns when records changed since solving</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; "Why not?": the smallest change that makes a plan possible</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Bottlenecks, shadow prices and what-if scenarios</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Says honestly if a plan is the best or only a good one</div>
+      <div style="font-size:14px;line-height:1.5;margin:0;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Each run keeps the data it used, to explain it later</div>
+    </div>
+
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:18px;background:#ffffff;border:1px solid #e9e3ed;border-radius:14px;text-align:start;">
+      <div style="font-size:17px;font-weight:800;color:#1d1a22;margin-bottom:10px;">Ready for your team</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Roles: User solves, Designer builds, Manager applies</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Multi-company; each run uses its user's rights</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Background and scheduled runs, optional auto-apply</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; English and Arabic, right-to-left</div>
+      <div style="font-size:14px;line-height:1.5;margin:0 0 8px;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; 19 templates: purchase, sales, CRM, manufacturing, fleet, projects, deliveries</div>
+      <div style="font-size:14px;line-height:1.5;margin:0;"><b style="color:#1e7f53;">&#10003;</b>&nbsp; Extensible: add your own problem type in a small addon</div>
+    </div>
   </div>
 </section>
 
 <!-- ============ LEARN ============ -->
-<section class="oe_container" style="padding:30px 14px;background:#f4f1f7;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div class="oe_row" style="max-width:760px;margin:0 auto;text-align:center;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 8px;">Learn it in minutes</h2>
-    <p style="font-size:16px;color:#5c5662;margin:0 0 16px;">An interactive tutorial in your browser, an 11-minute video, and a complete guided tour inside Odoo for each kind of question: how much, who does what, when, which route.</p>
-    <div style="margin:0 0 18px;">
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b>Interactive tutorial:</b> press <b style="color:#714B67;">Live Preview</b> at the top of this page, or open <code style="background:#ffffff;border:1px solid #d9cfe0;color:#3d2f45;padding:3px 8px;border-radius:6px;font-size:14px;display:inline-block;margin-top:4px;">abdoashrafengineer.github.io/<wbr/>operations_research</code></p>
-      <a href="https://www.youtube.com/watch?v=mnAzq0grUt8" target="_blank" style="display:inline-block;background:#ffffff;border:2px solid #d9cfe0;color:#714B67;font-size:16px;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;margin:4px;">Video on YouTube</a>
-    </div>
-    <a href="https://www.youtube.com/watch?v=mnAzq0grUt8" target="_blank"><img src="video_thumbnail.jpg" alt="Watch the video on YouTube" style="width:100%;max-width:760px;height:auto;border-radius:12px;"/></a>
-  </div>
-</section>
-
-<!-- ============ FEATURES ============ -->
-<section class="oe_container" style="padding:30px 14px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<section class="oe_container" style="padding:36px 16px;background:#f6f3f8;">
   <div class="oe_row" style="max-width:980px;margin:0 auto;text-align:center;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 14px;">Everything included</h2>
-    <div style="display:inline-block;vertical-align:top;width:100%;max-width:470px;text-align:start;margin:0 6px;">
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Any model:</b> Sales, Purchase, Inventory, Manufacturing, Accounting, HR or your own.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">No code:</b> field pickers and values that follow links.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Review before apply:</b> partial apply, undo, conflict detection.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">"Why not?":</b> the smallest change of your limits that makes a plan possible.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Bottlenecks and what-if:</b> shadow prices, scenarios side by side.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Working hours:</b> calendars and public holidays respected.</p>
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 8px;">Learn it in minutes</h2>
+    <p style="font-size:16px;color:#5f5866;margin:0 0 20px;">Three ways in, from a two-minute try to a full guided tour.</p>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-radius:12px;text-align:start;">
+      <div style="font-size:16px;font-weight:800;color:#1d1a22;margin-bottom:4px;">Try it in your browser</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Press <b style="color:#714B67;">Live Preview</b> above, or open <span style="color:#3d3842;font-weight:600;">abdoashrafengineer.github.io/<wbr/>operations_research</span></div>
     </div>
-    <div style="display:inline-block;vertical-align:top;width:100%;max-width:470px;text-align:start;margin:0 6px;">
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Gantt and map:</b> no paid map service.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Background and scheduled runs:</b> with optional automatic apply.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Secure:</b> User, Designer, Manager roles; multi-company; each run uses its user's rights.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">English and Arabic:</b> fully translated, right-to-left.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">19 templates:</b> purchase, sales, CRM, manufacturing, fleet, maintenance, projects, deliveries.</p>
-      <p style="font-size:15px;color:#3d3842;margin:0 0 10px;"><b style="color:#2e9e6b;">&#10003;</b> <b style="color:#1d1a22;">Extensible:</b> add your own problem type in a small addon.</p>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-radius:12px;text-align:start;">
+      <div style="font-size:16px;font-weight:800;color:#1d1a22;margin-bottom:4px;">Watch the video</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Eleven minutes: one example of each kind of question, from setup to apply.</div>
+    </div>
+    <div style="display:inline-block;vertical-align:top;box-sizing:border-box;width:100%;max-width:310px;margin:6px;padding:16px;background:#ffffff;border:1px solid #e9e3ed;border-radius:12px;text-align:start;">
+      <div style="font-size:16px;font-weight:800;color:#1d1a22;margin-bottom:4px;">Follow a guided tour</div>
+      <div style="font-size:14px;line-height:1.5;color:#5f5866;">Inside Odoo, Tutorials walks you through your own screens, step by step.</div>
+    </div>
+    <div style="margin-top:18px;">
+      <a href="https://www.youtube.com/watch?v=mnAzq0grUt8" target="_blank"><img src="video_thumbnail.jpg" alt="Play the 11-minute video on YouTube" style="width:100%;max-width:760px;height:auto;border-radius:12px;box-shadow:0 6px 18px rgba(29,20,38,.10);"/></a>
     </div>
   </div>
 </section>
 
 <!-- ============ INSTALL ============ -->
-<section class="oe_container" style="padding:30px 14px;background:#faf8fb;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<section class="oe_container" style="padding:36px 16px;">
   <div class="oe_row" style="max-width:760px;margin:0 auto;">
-    <h2 style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 12px;text-align:center;">Install in 4 steps</h2>
-    <ol style="font-size:15px;color:#3d3842;line-height:1.7;padding-inline-start:22px;margin:0 0 10px;">
-      <li>Install OR-Tools: <code style="background:#efe9f2;color:#3d2f45;padding:2px 7px;border-radius:6px;word-break:break-all;">pip install "ortools&gt;=9.10,&lt;10"</code></li>
+    <h2 style="font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.015em;color:#1d1a22;margin:0 0 16px;text-align:center;">Install in four steps</h2>
+    <ol style="font-size:15px;line-height:1.75;padding-inline-start:22px;margin:0 0 12px;">
+      <li>Install OR-Tools on the server: <code style="background:#f6f3f8;border:1px solid #e9e3ed;color:#3d2f45;padding:2px 7px;border-radius:6px;word-break:break-all;">pip install "ortools&gt;=9.10,&lt;10"</code></li>
       <li>Add the module to your addons path and install <b>Operations Research</b>.</li>
       <li>Give roles in <b>Settings &#8250; Users</b>: User (solve), Designer (build), Manager (apply).</li>
       <li>Open <b>Operations Research &#8250; Tutorials</b> and start the Welcome tour.</li>
     </ol>
-    <p style="font-size:13px;color:#7a7380;margin:0;">Depends only on base, mail, web and resource. Community and Enterprise, on-premise or Odoo.sh. Odoo Online does not allow custom Python libraries.</p>
+    <p style="font-size:13px;line-height:1.55;color:#5f5866;margin:0;">Depends only on base, mail, web and resource. Community and Enterprise, on-premise or Odoo.sh. Odoo Online cannot install Python libraries, so it is not supported.</p>
   </div>
 </section>
 
 <!-- ============ CONTACT ============ -->
-<section class="oe_container" style="padding:30px 14px 38px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <div class="oe_row" style="box-sizing:border-box;max-width:760px;margin:0 auto;text-align:center;background:#f4f1f7;border:2px solid #714B67;border-radius:16px;padding:26px 16px;">
+<section class="oe_container" style="padding:8px 16px 40px;">
+  <div class="oe_row" style="box-sizing:border-box;max-width:760px;margin:0 auto;text-align:center;background:#f6f3f8;border:1px solid #e0d6e6;border-radius:16px;padding:28px 18px;">
     <h2 style="font-size:23px;line-height:1.25;font-weight:800;color:#1d1a22;margin:0 0 6px;">Need help or a custom optimization?</h2>
-    <p style="font-size:15px;color:#5c5662;margin:0 0 16px;">Setup, training, or a model built for your company, in English or Arabic.</p>
-    <div style="font-size:15px;color:#3d3842;">Abdelrahman Ashraf &middot; <b style="color:#714B67;">edu-abdelrahman-ashraf.odoo.com</b><br/><span style="font-size:13px;color:#7a7380;">or use the Support link on this page</span></div>
+    <p style="font-size:15px;color:#5f5866;margin:0 0 14px;">Setup, training, or a model built for your company, in English or Arabic.</p>
+    <div style="font-size:15px;">Abdelrahman Ashraf &#183; <b style="color:#714B67;">edu-abdelrahman-ashraf.odoo.com</b></div>
+    <div style="font-size:13px;color:#5f5866;margin-top:4px;">or use the Support link on this page</div>
   </div>
 </section>
+
+</div>

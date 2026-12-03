@@ -124,7 +124,7 @@ class OrProblem(models.Model):
             if zero:
                 checks.append((WARNING, _("%(count)s record(s) have no value for the goal (counted as 0): %(names)s",
                                           count=len(zero), names=names(zero))))
-            checks += self._or_unit_checks(records, self.objective_path, _("The goal"))
+            checks += self._or_unit_checks(records, self.objective_path, _("The goal"), converted=True)
         else:
             checks.append((WARNING, _("No goal value is set: every solution is equally good.")))
         if self.ub_field_id:
@@ -140,13 +140,19 @@ class OrProblem(models.Model):
             for message in log:
                 checks.append((WARNING, '%s: %s' % (line.name, message)))
             if line.coef_mode == 'field' and line.coef_path:
-                subset = records
-                domain = self._or_eval_domain(line.domain)
-                if domain:
-                    subset = records.filtered_domain(domain)
+                subset = line._or_subset(records)
                 checks += self._or_unit_checks(subset, line.coef_path, _("Limit %s", line.name),
-                                               limit_unit=line.rhs_unit if line.rhs_mode == 'constant' else None)
-        if not self.constraint_ids.filtered('active') and self.ub_infinite and not self.ub_field_id:
+                                               limit_unit=line.rhs_unit if line.rhs_mode == 'constant' else None,
+                                               converted=True)
+        cache = {}
+        other_unit = records[:2000].filtered(lambda rec: abs(self._or_qty_ratio(rec, cache) - 1.0) > 1e-9)
+        if other_unit:
+            checks.append((INFO, _(
+                "%(count)s record(s) count in another unit than their product (e.g. boxes): values per product "
+                "unit and counts are converted to each record's unit: %(names)s",
+                count=len(other_unit), names=names(other_unit))))
+        if (self.objective_sense == 'max' and not self.constraint_ids.filtered('active')
+                and self.ub_infinite and not self.ub_field_id):
             checks.append((BLOCKER, _("There is no limit and no maximum: the best plan would be infinite. "
                                       "Add a limit or a maximum.")))
         return checks
@@ -278,6 +284,11 @@ class OrProblem(models.Model):
             checks.append((BLOCKER, _("%(count)s stop(s) have no latitude/longitude: %(names)s",
                                       count=len(missing), names=names(missing))))
         checks += [(WARNING, message) for message in log]
+        closed = [s for s in stops if s['tw_end'] is not None and s['tw_end'] < 0]
+        if closed and not self.route_allow_drop:
+            checks.append((BLOCKER, _(
+                "%(count)s stop(s) have a delivery window that closed before departure. Move the windows, "
+                "choose an earlier departure, or allow skipping stops.", count=len(closed))))
         if self.route_demand_field_id:
             checks += self._or_unit_checks(records, self.route_demand_field_id.name, _("The load of each stop"))
             empty = [rec for rec in records if not self._or_num(rec, self.route_demand_field_id, 0.0)]

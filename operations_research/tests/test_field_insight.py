@@ -76,7 +76,7 @@ class TestFieldInsight(OrCase):
         problem.constraint_ids.rhs_unit = 'h'
         self.assertFalse(problem._or_unit_checks(self.items, 'x_hours', 'Hours', limit_unit='h'))
 
-    def test_mixed_currencies_flagged(self):
+    def test_mixed_currencies_converted(self):
         Fields = self.env['ir.model.fields']
         Fields.create({'model_id': self.item_model.id, 'name': 'x_currency_id', 'ttype': 'many2one',
                        'relation': 'res.currency', 'field_description': 'Currency'})
@@ -88,8 +88,11 @@ class TestFieldInsight(OrCase):
                                   {'x_name': 'B', 'x_amount': 20, 'x_currency_id': eur.id}])
         problem = self.lp(items, objective_field_id=False, objective_path='x_amount',
                           constraint_ids=[(0, 0, {'name': 'Cap', 'coef_mode': 'one', 'rhs_value': 5})])
-        messages = [msg for level, msg in problem._or_setup_checks() if level == 'warning']
-        self.assertTrue(any('different units' in msg and 'USD' in msg and 'EUR' in msg for msg in messages), messages)
+        checks = problem._or_setup_checks()
+        # the solver converts every amount to the company currency: said once, not flagged as a mix
+        self.assertFalse([msg for level, msg in checks if level == 'warning' and 'different units' in msg], checks)
+        self.assertTrue(any(level == 'info' and 'are converted to' in msg for level, msg in checks), checks)
+        # the raw preview of the field still shows the values as stored, in both currencies
         self.assertIn('mixes units', str(problem.objective_preview))
 
     def test_limit_unit_differs_from_record_unit(self):

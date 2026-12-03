@@ -156,6 +156,16 @@ class OrProblemConstraint(models.Model):
             raise UserError(self.env._("Constraint %s: choose the group field and the limit field.",
                                        self.name))
 
+    def _or_subset(self, records):
+        """The records this limit applies to, filtered by the database like the problem's records
+        (so 'child_of', translated names and accents behave the same in both filters)."""
+        self.ensure_one()
+        domain = self.problem_id._or_eval_domain(self.domain)
+        if not domain or not records:
+            return records
+        found = records.search(Domain(domain) & Domain('id', 'in', records.ids))
+        return records.filtered(lambda rec: rec in found)
+
     def _group_value(self, record):
         """Return (key, label, value) of the group of ``record``."""
         field = self.group_by_field_id
@@ -167,19 +177,21 @@ class OrProblemConstraint(models.Model):
             return value, selection.get(value, self.env._("Undefined")), value
         return value, str(value) if value not in (False, None) else self.env._("Undefined"), value
 
-    def _or_build_rows(self, records, log):
-        """Build solver constraint rows for this line over ``records``."""
+    def _or_build_rows(self, records, log, cache=None):
+        """Build solver constraint rows for this line over ``records``.
+
+        Values are in the company currency and per unit of each record's quantity (see
+        ``or.problem._or_value``); "Count" counts product units when the records have a product.
+        """
         self.ensure_one()
         problem = self.problem_id
-        subset = records
-        domain = problem._or_eval_domain(self.domain)
-        if domain:
-            subset = records.filtered_domain(domain)
+        subset = self._or_subset(records)
+        cache = {} if cache is None else cache
 
         def coef(record):
             if self.coef_mode == 'one':
-                return 1.0
-            return problem._or_path_num(record, self.coef_path, 0.0)
+                return problem._or_qty_ratio(record, cache)
+            return problem._or_value(record, self.coef_path, cache)
 
         if not self.group_by_field_id:
             return [{

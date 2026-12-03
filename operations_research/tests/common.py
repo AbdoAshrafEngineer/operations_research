@@ -36,13 +36,24 @@ class OrCase(TransactionCase):
             (0, 0, {'name': 'x_partner_id', 'ttype': 'many2one', 'relation': 'res.partner', 'field_description': 'Customer'}),
             (0, 0, {'name': 'x_pred_ids', 'ttype': 'many2many', 'relation': 'x_or_item', 'field_description': 'Before',
                     'relation_table': 'x_or_item_pred_rel', 'column1': 'x_item_id', 'column2': 'x_pred_id'}),
+            (0, 0, {'name': 'x_staff_id', 'ttype': 'many2one', 'relation': 'res.users', 'field_description': 'Staff'}),
+            (0, 0, {'name': 'x_fee_currency_id', 'ttype': 'many2one', 'relation': 'res.currency',
+                    'field_description': 'Fee Currency'}),
+            (0, 0, {'name': 'x_fee', 'ttype': 'monetary', 'field_description': 'Fee', 'currency_field': 'x_fee_currency_id'}),
         ]})
         for model in (cls.machine_model, cls.item_model):
             cls.env['ir.model.access'].create({'name': model.model, 'model_id': model.id,
                                                'group_id': cls.env.ref('base.group_user').id,
                                                'perm_read': True, 'perm_write': True, 'perm_create': True,
                                                'perm_unlink': True})
-        cls.Item = cls.env['x_or_item']
+        # hours computed by Odoo from x_start / x_end, like maintenance.request.duration
+        cls.env['ir.model.fields'].create({
+            'model_id': cls.item_model.id, 'name': 'x_span', 'ttype': 'float', 'field_description': 'Span',
+            'store': True, 'readonly': True, 'depends': 'x_start,x_end',
+            'compute': "for rec in self:\n"
+                       "    rec['x_span'] = ((rec.x_end - rec.x_start).total_seconds() / 3600.0"
+                       " if rec.x_start and rec.x_end else 0.0)"})
+        cls.Item = cls.env['x_or_item']  # after the last field: the registry was rebuilt
         cls.Machine = cls.env['x_or_machine']
         groups = 'base.group_user,operations_research.group_or_%s'
         cls.user = new_test_user(cls.env, 'or_user', groups=groups % 'user')

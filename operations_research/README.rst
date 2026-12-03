@@ -19,8 +19,10 @@ Problem types
 * Linear / integer programs (GLOP, SCIP, CBC) with sensitivity analysis and
   "why not?" explanations for infeasible problems.
 * Assignment (who does what).
-* Scheduling with CP-SAT (resources, predecessors, deadlines) and a Gantt view.
-* Vehicle routing (capacity, time windows, shortest or balanced) and a map view.
+* Scheduling with CP-SAT (resources, predecessors, deadlines, working hours, each
+  resource's time off and own hours) and a Gantt view.
+* Vehicle routing (capacity, time windows, end of shift, shortest or balanced) and a map
+  view; optional real road distances from an OSRM server.
 
 Installation
 ============
@@ -36,8 +38,10 @@ Configuration
 =============
 
 *Settings > Operations Research*: default time limit, size limits for interactive
-solving, number of solver workers, "stuck run" timeout, routing speed (km/h) and
-road factor (straight-line distance multiplier).
+solving, number of solver workers, "stuck run" timeout, routing speed (km/h), road factor
+(straight-line distance multiplier) and an optional road distances server (OSRM). When a
+server is set, stop coordinates are sent to it while solving; if it cannot be reached,
+straight lines x road factor are used.
 
 Usage
 =====
@@ -68,8 +72,9 @@ Security and limits
 * A solve takes at most twice its time limit: the search, then, only when no plan exists, the
   analysis explaining why. Problems that cannot finish within the web request limit, and
   routing problems with more than 10 stops, are solved in the background.
-* Scheduling within working hours uses one calendar for every resource; leaves of a single
-  employee or machine are not taken into account.
+* Scheduling within working hours uses the problem's calendar. When the resource field points
+  to employees, work centers or users with an employee, their time off and their own working
+  hours are kept free too (read with administrator rights: only dates, never the reason).
 
 Extending (developer plugins)
 =============================
@@ -99,6 +104,28 @@ Tests
 
 Changelog
 =========
+
+1.4.0
+-----
+
+* Routing: a stop whose delivery window closed before departure is explained (or skipped when
+  skipping is allowed) instead of failing silently; a skipped stop keeps its planned date. New
+  *Back Within (h)* per vehicle (end of shift). The skip penalty must be above 0 km. Optional
+  road distances server (OSRM).
+* Scheduling: when Odoo computes the duration from the start and end dates, a job never pauses
+  over a break, so Apply cannot make it longer. Each resource's time off and own working hours
+  are respected.
+* Data: only records of the problem's company are used; amounts in other currencies are
+  converted to the company currency, quantities in other units to each record's unit. New
+  *Cost Factor* for assignment (e.g. minutes x cost per hour). Template fixes: work center
+  capacity in minutes, blocked work orders, stock limit per product.
+* Honest results: a plan stopped at the accepted gap is shown as feasible, not optimal;
+  several equally valid sets of shadow prices and multi-thread runs are noted in the log. Each
+  run keeps the data it read (*Input Data*, debug mode).
+* Screens: plain words that match the guided tours (*Kind of Number*, *Odoo Fills In*, *Value of
+  One Unit*, *Limits*, *Goal Value*); a next-step hint on new problems and solved runs; Check
+  Setup only blocks a maximization without limits; written results are grouped for speed.
+* Store page redesigned.
 
 1.3.1
 -----

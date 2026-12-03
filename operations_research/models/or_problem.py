@@ -57,7 +57,7 @@ class OrProblem(models.Model):
     # Records the problem works on (any model, including custom addons)
     # ------------------------------------------------------------------
     model_id = fields.Many2one(
-        'ir.model', string='Records Model', required=True, ondelete='cascade', tracking=True,
+        'ir.model', string='Records', required=True, ondelete='cascade', tracking=True,
         domain=[('transient', '=', False), ('abstract', '=', False)])
     model_name = fields.Char(related='model_id.model', string='Model Technical Name', store=True)
     domain = fields.Char(string='Records Filter', default='[]',
@@ -68,12 +68,13 @@ class OrProblem(models.Model):
     # LP / MIP: one decision variable per record
     # ------------------------------------------------------------------
     var_field_id = fields.Many2one(
-        'ir.model.fields', string='Decision Field', ondelete='set null',
+        'ir.model.fields', string='Odoo Fills In', ondelete='set null',
         domain="[('model_id', '=', model_id), ('ttype', 'in', ('float', 'integer', 'monetary', 'boolean'))]",
         help="The solver computes a value for this field on every record; Apply writes it back.")
     var_type = fields.Selection(
-        [('continuous', 'Continuous'), ('integer', 'Integer'), ('binary', 'Yes / No (0-1)')],
-        string='Variable Type', default='continuous', required=True)
+        [('continuous', 'Decimals'), ('integer', 'Whole Numbers'), ('binary', 'Yes / No')],
+        string='Kind of Number', default='continuous', required=True,
+        help="Decimals for kilos or hours, whole numbers for pieces or people, Yes / No to pick or skip.")
     lb_value = fields.Float(string='Minimum', default=0.0)
     lb_field_id = fields.Many2one(
         'ir.model.fields', string='Minimum From Field', ondelete='set null',
@@ -91,7 +92,7 @@ class OrProblem(models.Model):
         help="Objective = sum over records of (this field x decision value). "
              "Leave empty to just look for any feasible solution.")
     objective_path = fields.Char(
-        string='Objective Value', compute='_compute_objective_path', store=True, readonly=False,
+        string='Value of One Unit', compute='_compute_objective_path', store=True, readonly=False,
         help="Value per unit to maximize or minimize. Can follow links, e.g. Product > Sales Price.")
     constraint_ids = fields.One2many('or.problem.constraint', 'problem_id', string='Constraints',
                                      copy=True)
@@ -116,6 +117,10 @@ class OrProblem(models.Model):
     assign_resource_cost_field_id = fields.Many2one(
         'ir.model.fields', string='Resource Cost', ondelete='set null',
         domain="[('model', '=', assign_model_name), ('ttype', 'in', ('float', 'integer', 'monetary'))]")
+    assign_cost_factor = fields.Float(
+        string='Cost Factor', default=1.0, digits=(16, 10),
+        help="Multiplies every cost, e.g. 1/60 = 0.0166666667 when the record weight is in minutes "
+             "and the resource cost is per hour.")
     assign_task_load_field_id = fields.Many2one(
         'ir.model.fields', string='Record Load', ondelete='set null',
         domain="[('model_id', '=', model_id), ('ttype', 'in', ('float', 'integer', 'monetary'))]",
@@ -184,7 +189,7 @@ class OrProblem(models.Model):
     run_ids = fields.One2many('or.run', 'problem_id', string='Runs')
     run_count = fields.Integer(compute='_compute_run_stats')
     last_run_id = fields.Many2one('or.run', compute='_compute_run_stats')
-    last_objective = fields.Float(compute='_compute_run_stats', string='Last Objective')
+    last_objective = fields.Float(compute='_compute_run_stats', string='Last Goal Value')
     last_run_status = fields.Selection(SOLVER_STATUS, compute='_compute_run_stats', string='Last Status')
 
     _time_limit_positive = models.Constraint('CHECK(time_limit > 0)',
@@ -352,10 +357,10 @@ class OrProblem(models.Model):
                 problem._check_writable_field(problem.var_field_id)
                 if problem.var_field_id.ttype == 'boolean' and problem.var_type != 'binary':
                     raise ValidationError(self.env._(
-                        "A Yes/No decision field requires the variable type 'Yes / No (0-1)'."))
+                        "A Yes/No field needs the kind of number 'Yes / No'."))
                 if problem.var_field_id.ttype == 'integer' and problem.var_type == 'continuous':
                     raise ValidationError(self.env._(
-                        "%(field)s holds whole numbers: choose the variable type 'Integer' (or "
+                        "%(field)s holds whole numbers: choose the kind of number 'Whole Numbers' (or "
                         "'Yes / No'), otherwise rounding the result could break your limits.",
                         field=problem.var_field_id.field_description))
             if problem.assign_field_id:
@@ -397,6 +402,72 @@ class OrProblem(models.Model):
             if isinstance(value, models.BaseModel) and not value:
                 return default
         return float(value) if value not in (False, None) else default
+
+    # ------------------------------------------------------------------
+    # Values in one currency and one unit of measure
+    # ------------------------------------------------------------------
+    def _or_value(self, record, path, cache, default=0.0):
+        """Number at ``path`` on ``record``, ready to add up with the other records:
+
+        * money in another currency is converted to the company currency at today's rate;
+        * a value per product unit (``product_id.list_price``, ``product_id.weight``...) is turned
+          into a value per unit of the record's own quantity (a box of 12 counts 12 units).
+        """
+        value = self._or_path_num(record, path, default)
+        if not value:
+            return value
+        holder, field = self._or_path_end(record, path)
+        currency = self._or_currency_of(holder, field)
+        if currency and currency != self.company_id.currency_id:
+            value *= self._or_rate(currency, cache)
+        if path.split('.')[0] == 'product_id':
+            value *= self._or_qty_ratio(record, cache)
+        return value
+
+    def _or_currency_of(self, holder, field):
+        """Currency of a money value (monetary field, or a price/cost field next to a currency)."""
+        if not holder or field is None:
+            return None
+        if field.type == 'monetary':
+            try:
+                currency_field = field.get_currency_field(holder)
+            except (AttributeError, TypeError):
+                currency_field = getattr(field, 'currency_field', None) or 'currency_id'
+        elif field.type == 'float' and any(word in field.name for word in ('price', 'cost', 'amount', 'revenue')):
+            currency_field = 'currency_id'
+        else:
+            return None
+        currency_def = holder._fields.get(currency_field)
+        if currency_def is None or currency_def.type != 'many2one' or currency_def.comodel_name != 'res.currency':
+            return None
+        return holder[currency_field] or None
+
+    def _or_rate(self, currency, cache):
+        key = ('rate', currency.id)
+        if key not in cache:
+            company = self.company_id
+            cache[key] = currency._convert(1.0, company.currency_id, company, fields.Date.context_today(self),
+                                           round=False)
+        return cache[key]
+
+    def _or_qty_ratio(self, record, cache):
+        """Product units in one unit of the record's quantity (1 when it has no product and unit)."""
+        if self.problem_type != 'lp' or self.var_field_id.ttype == 'boolean':
+            return 1.0
+        product_def = record._fields.get('product_id')
+        if product_def is None or product_def.type != 'many2one' or product_def.comodel_name != 'product.product':
+            return 1.0
+        for fname in ('product_uom_id', 'product_uom'):
+            uom_def = record._fields.get(fname)
+            if uom_def is not None and uom_def.type == 'many2one' and uom_def.comodel_name == 'uom.uom':
+                uom, product_uom = record[fname], record.product_id.uom_id
+                if not uom or not product_uom or uom == product_uom:
+                    return 1.0
+                key = ('uom', uom.id, product_uom.id)
+                if key not in cache:
+                    cache[key] = uom._compute_quantity(1.0, product_uom, round=False, raise_if_failure=False)
+                return cache[key]
+        return 1.0
 
     @api.constrains('domain', 'assign_domain')
     def _check_domains(self):
@@ -450,12 +521,21 @@ class OrProblem(models.Model):
             raise UserError(self.env._("Model %s is not installed.", model_name or '-'))
         return self.env[model_name]
 
+    def _or_company_domain(self, Model):
+        """Only records of the problem's company, plus shared records without a company."""
+        if Model._name == 'res.users':
+            return Domain('company_ids', 'in', self.company_id.ids)
+        field = Model._fields.get('company_id')
+        if field is not None and field.type == 'many2one' and field.store:
+            return Domain('company_id', 'in', [False, self.company_id.id])
+        return Domain.TRUE
+
     def _or_get_records(self, raise_if_empty=True, count=False):
-        """Records of the problem, read with the current user's access rights."""
+        """Records of the problem's company, read with the current user's access rights."""
         self.ensure_one()
         Model = self._or_get_model()
         try:
-            domain = Domain(self._or_eval_domain(self.domain))
+            domain = Domain(self._or_eval_domain(self.domain)) & self._or_company_domain(Model)
             if count:
                 return Model.search_count(domain)
             records = Model.search(domain, order='id')
@@ -469,7 +549,7 @@ class OrProblem(models.Model):
     def _or_get_resources(self):
         Model = self._or_get_model(self.assign_model_name)
         try:
-            domain = Domain(self._or_eval_domain(self.assign_domain))
+            domain = Domain(self._or_eval_domain(self.assign_domain)) & self._or_company_domain(Model)
         except Exception as e:  # noqa: BLE001
             raise UserError(self.env._("Invalid resources filter: %s", e)) from e
         try:
@@ -623,6 +703,16 @@ class OrProblem(models.Model):
                         "all of them.", count=len(broken), names=shown)
         return kpi
 
+    @api.model
+    def _or_write_grouped(self, Model, values_by_id):
+        """Write ``{record id: vals}`` with one write per distinct vals (fewer recomputes)."""
+        groups = {}
+        for res_id, vals in values_by_id.items():
+            if vals:
+                groups.setdefault(tuple(sorted(vals.items())), []).append(res_id)
+        for key, ids in groups.items():
+            Model.browse(ids).write(dict(key))
+
     def _or_written_fields(self):
         """Names of the business fields Apply writes (kept for Undo)."""
         self.ensure_one()
@@ -688,13 +778,14 @@ class OrProblem(models.Model):
 
     def _or_lp_build(self, records):
         variables, objective, bad_bounds = [], {}, []
+        cache = {}  # exchange rates and unit ratios, read once per solve
         var_type = self._or_lp_var_type()
         for record in records:
             lb, ub = self._or_lp_bounds(record)
             if ub is not None and lb is not None and lb > ub + linear.EPS:
                 bad_bounds.append(self._or_record_label(record))
             variables.append({'key': record.id, 'lb': lb, 'ub': ub, 'type': var_type})
-            objective[record.id] = self._or_path_num(record, self.objective_path, 0.0)
+            objective[record.id] = self._or_value(record, self.objective_path, cache) if self.objective_path else 0.0
         if bad_bounds:
             raise UserError(self.env._(
                 "Minimum is greater than maximum for: %s", ', '.join(bad_bounds[:10])))
@@ -703,7 +794,7 @@ class OrProblem(models.Model):
             log.append(self.env._("%s holds whole numbers, so the plan was solved in whole numbers.",
                                   self.var_field_id.field_description))
         for line in self.constraint_ids.filtered('active').sorted('sequence'):
-            for row in line._or_build_rows(records, log):
+            for row in line._or_build_rows(records, log, cache):
                 constraints.append(row)
                 rows_meta[row['key']] = row
         return variables, objective, constraints, rows_meta, log
@@ -726,7 +817,7 @@ class OrProblem(models.Model):
                 lines.append({
                     'res_model': self.model_name,
                     'res_id': record.id,
-                    'res_name': record.display_name,
+                    'res_name': self._or_record_label(record),
                     'value_before': float(record[fname] or 0.0),
                     'value': value,
                     'reduced_cost': result['reduced_costs'].get(record.id, 0.0),
@@ -755,17 +846,31 @@ class OrProblem(models.Model):
             kpis.append(self._or_kpi(self.env._("Goal value"), before, result['objective'],
                                      better='higher' if self.objective_sense == 'max' else 'lower',
                                      has_baseline=not broken))
+        if result.get('degenerate'):
+            log.append(self.env._(
+                "Several sets of shadow prices fit this plan equally well; the ones shown are one valid "
+                "set. Read them as a guide, not as exact prices."))
         conflicts = self.env['or.problem.constraint']
         if result['status'] == linear.INFEASIBLE:
             conflicts, analysis_log = self._or_lp_explain_infeasibility(
                 variables, objective, constraints, rows_meta)
             log += analysis_log
+        names = {record.id: self._or_record_label(record) for record in records}
         result.update({
             'lines': lines,
             'constraint_lines': constraint_lines,
             'conflict_ids': conflicts.ids,
             'log': log,
             'kpis': kpis,
+            'inputs': {
+                'goal': self.objective_sense,
+                'records': [{'id': var['key'], 'name': names[var['key']], 'type': var['type'],
+                             'min': var['lb'], 'max': var['ub'], 'goal_value': objective[var['key']]}
+                            for var in variables],
+                'limits': [{'name': row['name'], 'operator': row['op'], 'limit': row['rhs'],
+                            'per_record': {str(key): coef for key, coef in row['coefs'].items() if coef}}
+                           for row in constraints],
+            },
         })
         return result
 
@@ -891,7 +996,7 @@ class OrProblem(models.Model):
             return 1.0
         cost = self._or_num(resource, self.assign_resource_cost_field_id)
         if self.assign_cost_mode == 'product':
-            cost *= self._or_num(task, self.assign_task_weight_field_id)
+            cost *= self._or_num(task, self.assign_task_weight_field_id) * (self.assign_cost_factor or 1.0)
         return cost
 
     def _or_solve_assignment(self, run):
@@ -940,7 +1045,7 @@ class OrProblem(models.Model):
                 lines.append({
                     'res_model': self.model_name,
                     'res_id': task.id,
-                    'res_name': task.display_name,
+                    'res_name': self._or_record_label(task),
                     'assigned_res_id': res_id or 0,
                     'assigned_name': res_by_id[res_id].display_name if res_id else False,
                     'assigned_before_name': task[fname].display_name or False,
@@ -984,7 +1089,17 @@ class OrProblem(models.Model):
             kpis.append(self._or_kpi(self.env._("Records assigned"),
                                      sum(1 for task in tasks if current[task.id]),
                                      sum(1 for task in tasks if proposed[task.id]), better='higher'))
-        result.update({'lines': lines, 'constraint_lines': constraint_lines, 'log': log, 'kpis': kpis})
+        result.update({'lines': lines, 'constraint_lines': constraint_lines, 'log': log, 'kpis': kpis,
+                       'inputs': {
+                           'goal': self.objective_sense,
+                           'records': [{'id': task.id, 'name': self._or_record_label(task), 'load': loads[task.id]}
+                                       for task in tasks],
+                           'resources': [{'id': res.id, 'name': res.display_name, 'capacity': capacities[res.id]}
+                                         for res in resources],
+                           'pair_costs': [{'record': task_id, 'resource': res_id, 'cost': cost}
+                                          for (task_id, res_id), cost in costs.items()],
+                           'every_record_assigned': self.assign_all, 'unassigned_penalty': penalty,
+                       }})
         return result
 
     def _or_unassigned_penalty(self, costs, task_count, maximize, log):

@@ -22,6 +22,8 @@ QTY_WORDS = ('qty', 'quantity')
 MONEY_WORDS = ('price', 'cost', 'amount', 'revenue')
 PREVIEW_ROWS = 3
 SCAN_LIMIT = 2000
+# previews are computed each time a form opens: read a small sample only
+PREVIEW_SCAN = 200
 # spellings people use for the same unit, so "hours" and "h" do not raise a mismatch
 UNIT_ALIASES = {
     'h': 'hours', 'hr': 'hours', 'hrs': 'hours', 'hour': 'hours', 'ساعة': 'hours', 'ساعات': 'hours',
@@ -228,12 +230,28 @@ class OrProblem(models.Model):
             return 'm³'
         return ''
 
-    def _or_unit_checks(self, records, path, what, limit_unit=None, model_name=None):
-        """Check Setup messages (level, text) for mixed units or a limit in another unit."""
+    def _or_unit_checks(self, records, path, what, limit_unit=None, model_name=None, converted=False):
+        """Check Setup messages (level, text) for mixed units or a limit in another unit.
+
+        ``converted``: the solver converts money to the company currency (LP values), so other
+        currencies are good to know, not a problem.
+        """
         _ = self.env._
         units = self._or_path_units(records, path)
         checks = []
         label = self._or_path_label(model_name or self.model_name, path)
+        if converted and units:
+            company_currency = self.company_id.currency_id.name
+            currencies = set(self.env['res.currency'].with_context(active_test=False).search(
+                [('name', 'in', list(units))]).mapped('name'))
+            foreign = sorted(name for name in currencies if name != company_currency)
+            if foreign:
+                checks.append(('info', _(
+                    "%(what)s: amounts in %(currencies)s are converted to %(company)s at today's rate.",
+                    what=what, currencies=', '.join(foreign), company=company_currency)))
+            if currencies:
+                units = Counter({unit: count for unit, count in units.items() if unit not in currencies})
+                units[company_currency] = 1
         if len(units) > 1:
             listed = ', '.join('%s (%s)' % (unit, count) for unit, count in units.most_common())
             checks.append(('warning', _(
@@ -290,7 +308,9 @@ class OrProblem(models.Model):
             return False
         Model = self.env[model_name]
         try:
-            records = Model.search(self._or_eval_domain(domain or '[]'), limit=SCAN_LIMIT)
+            search_domain = self._or_eval_domain(domain or '[]')
+            records = Model.search(search_domain, limit=PREVIEW_SCAN)
+            total = len(records) if len(records) < PREVIEW_SCAN else Model.search_count(search_domain)
         except Exception:  # noqa: BLE001 - a preview must never block typing
             return False
         if not records:
@@ -341,7 +361,7 @@ class OrProblem(models.Model):
             notes = Markup('<li class="text-success">%s</li>') % _(
                 "All %s record(s) have a value.", len(records))
         caption = title or _("What Odoo reads (first %(rows)s of %(total)s records)",
-                             rows=min(PREVIEW_ROWS, len(records)), total=len(records))
+                             rows=min(PREVIEW_ROWS, len(records)), total=total)
         return Markup(
             '<div class="o_or_preview">'
             '<div class="small fw-bold mb-1">%s</div>'
@@ -355,12 +375,16 @@ class OrProblem(models.Model):
         name = record.display_name
         if name and name != 'False':
             return name
-        for fname in ('product_id', 'name', 'partner_id', 'order_id'):
+        # e.g. a purchase line without description: "P00001 · Monitor 27\""
+        parts = []
+        for fname in ('order_id', 'product_id', 'name', 'partner_id'):
             field = record._fields.get(fname)
-            if field is not None and record[fname]:
+            if field is not None and record[fname] and len(parts) < 2:
                 value = record[fname]
-                return value.display_name if hasattr(value, 'display_name') else str(value)
-        return '%s #%s' % (record._description, record.id)
+                text = value.display_name if hasattr(value, 'display_name') else str(value)
+                if text and text not in parts:
+                    parts.append(text)
+        return ' · '.join(parts) or '%s #%s' % (record._description, record.id)
 
     @api.model
     def _or_path_warning(self, model_name, path):

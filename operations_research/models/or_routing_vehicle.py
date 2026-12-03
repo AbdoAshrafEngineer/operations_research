@@ -14,6 +14,9 @@ class OrRoutingVehicle(models.Model):
     name = fields.Char(required=True)
     capacity = fields.Float(help="Maximum total demand. 0 = unlimited.")
     max_distance_km = fields.Float(string='Max Distance (km)', help="0 = unlimited.")
+    max_hours = fields.Float(string='Back Within (h)',
+                             help="Hours after departure by which the vehicle must be back at the depot "
+                                  "(end of shift). 0 = no limit.")
     target_ref = fields.Reference(
         selection='_selection_target_model', string='Linked Record',
         help="Record written to the problem's vehicle field for the stops of this vehicle "
@@ -22,6 +25,7 @@ class OrRoutingVehicle(models.Model):
     _capacity_positive = models.Constraint('CHECK(capacity >= 0)', 'Capacity cannot be negative.')
     _distance_positive = models.Constraint('CHECK(max_distance_km >= 0)',
                                            'Maximum distance cannot be negative.')
+    _hours_positive = models.Constraint('CHECK(max_hours >= 0)', 'The shift length cannot be negative.')
 
     # A non-manager changing a limit or a vehicle changes the problem: see or.problem._or_config_changed
     @api.model_create_multi
