@@ -1,14 +1,9 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
-import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { guideRegistry } from "../guide/or_guide_service";
 
-export class OrVideoDialog extends Component {
-    static template = "operations_research.VideoDialog";
-    static components = { Dialog };
-    static props = ["title", "src", "close"];
-}
+const VIDEO_URL = "https://www.youtube.com/watch?v=mnAzq0grUt8";
 
 export class OrTutorials extends Component {
     static template = "operations_research.Tutorials";
@@ -17,7 +12,6 @@ export class OrTutorials extends Component {
     setup() {
         this.orm = useService("orm");
         this.guide = useService("or_guide");
-        this.dialog = useService("dialog");
         this.state = useState({ tutorials: [] });
         onWillStart(async () => {
             const fields = await this.orm.call("or.problem", "fields_get", [["problem_type"]], {
@@ -32,12 +26,14 @@ export class OrTutorials extends Component {
         });
     }
 
-    videoSrc(tutorial) {
-        return `/operations_research/static/description/videos/${tutorial.video}`;
+    /** The tutorial video on YouTube, from the moment this tutorial starts ("file.mp4#t=19"). */
+    videoUrl(tutorial) {
+        const start = /#t=(\d+)/.exec(tutorial.video);
+        return `${VIDEO_URL}${start ? `&t=${start[1]}s` : ""}`;
     }
 
     watch(tutorial) {
-        this.dialog.add(OrVideoDialog, { title: tutorial.name, src: this.videoSrc(tutorial) });
+        window.open(this.videoUrl(tutorial), "_blank", "noopener");
     }
 
     startTour(tutorial, autoplay = false) {
