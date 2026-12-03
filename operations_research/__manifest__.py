@@ -1,6 +1,6 @@
 {
     'name': 'Operations Research: Best Plans for Any Model (OR-Tools)',
-    'version': '20.0.1.4.1',
+    'version': '20.0.1.4.2',
     'category': 'Productivity',
     'summary': 'Find the best plan inside Odoo: quantities, assignments, schedules and delivery routes '
                'with Google OR-Tools. Review, then apply. Videos and guided tours included.',
