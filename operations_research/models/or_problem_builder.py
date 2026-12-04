@@ -51,8 +51,8 @@ class OrProblemBuilder(models.TransientModel):
     name = fields.Char()
     # 2. records
     model_id = fields.Many2one('ir.model', string='Records', ondelete='cascade',
-                               domain="[('transient', '=', False), ('model', 'not like', 'ir.%'), "
-                                      "('model', 'not like', 'or.%'), ('model', 'not like', 'mail.%')]")
+                               domain="[('transient', '=', False), ('model', 'not =like', 'ir.%'), "
+                                      "('model', 'not =like', 'or.%'), ('model', 'not =like', 'mail.%')]")
     model_name = fields.Char(related='model_id.model')
     domain = fields.Char(string='Filter', default='[]')
     record_count = fields.Integer(compute='_compute_record_count')
@@ -163,7 +163,7 @@ class OrProblemBuilder(models.TransientModel):
         if not model or model not in self.env:
             return self.env['ir.model.fields']
         domain = [('model', '=', model), ('ttype', 'in', list(ttypes)), ('name', 'not in', list(SKIP)),
-                  ('name', 'not like', 'message_%'), ('name', 'not like', 'activity_%')]
+                  ('name', 'not =like', 'message_%'), ('name', 'not =like', 'activity_%')]
         if relation:
             domain.append(('relation', '=', relation))
         if same_model:
