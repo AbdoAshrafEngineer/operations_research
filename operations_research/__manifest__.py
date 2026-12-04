@@ -1,12 +1,12 @@
 {
-    'name': 'Operations Research: Best Plans for Any Model (OR-Tools)',
-    'version': '19.0.1.4.5',
+    'name': 'OR-Tools Optimizer',
+    'version': '19.0.1.5.0',
     'category': 'Productivity',
-    'summary': 'Find the best plan inside Odoo: quantities, assignments, schedules and delivery routes '
-               'with Google OR-Tools. Review, then apply. Videos and guided tours included.',
+    'summary': 'Route optimization, production scheduling, task assignment and purchase planning '
+               'on any Odoo model with Google OR-Tools (LP/MIP, CP-SAT, VRP). Review, then apply.',
     'description': """
-Operations Research for Odoo
-============================
+OR-Tools Optimizer
+==================
 Every planning question has three parts: what you DECIDE, your GOAL and your LIMITS.
 Describe them once on any model (Sales, Purchase, Inventory, Accounting or your own),
 press Solve, review the proposal and apply it to your records.
