@@ -1,6 +1,6 @@
-===================================
-Operations Research for Odoo
-===================================
+==================
+OR-Tools Optimizer
+==================
 
 Find the best plan on your own Odoo records with Google OR-Tools, review what would
 change, then apply it.
