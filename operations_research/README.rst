@@ -13,6 +13,8 @@ Every plan has three parts:
 
 Video: https://www.youtube.com/watch?v=mnAzq0grUt8
 
+Before you build (planning guide, PDF): https://abdoashrafengineer.github.io/operations_research/before-you-build-guide.pdf
+
 Problem types
 =============
 
