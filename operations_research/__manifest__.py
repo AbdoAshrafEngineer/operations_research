@@ -1,6 +1,6 @@
 {
     'name': 'OR-Tools Optimizer',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.5.1',
     'category': 'Productivity',
     'summary': 'Route optimization, production scheduling, task assignment and purchase planning '
                'on any Odoo model with Google OR-Tools (LP/MIP, CP-SAT, VRP). Review, then apply.',
